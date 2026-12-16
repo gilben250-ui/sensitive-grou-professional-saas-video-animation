@@ -12,5 +12,8 @@ D = {'H': H, 'house': [o, oin, u, s_, e], 'under': under, 'starW': starW, 'starR
      'est': g(0, 1, 2, 3), 'y1873': g(4, 5, 6, 7, 8, 9), 'reg': g(10, 11, 12, 13),
      'word': [g(19), g(25, 24), g(17, 18), g(16), g(23, 22), g(14), g(21, 20), g(15)]}
 three = open('../../node_modules/three/build/three.module.js').read(); three = three[:three.rfind('export {')]
-out = open('src.html').read().replace('__DATA__', json.dumps(D)).replace('__THREE__', three)
-open('heineken-house.html', 'w').write(out); print(len(out) // 1024, 'KB')
+import sys, base64
+STRIP = sys.argv[1:] == ['strip']
+out = open('src_strip.html' if STRIP else 'src.html').read().replace('__DATA__', json.dumps(D)).replace('__THREE__', three)
+if STRIP: out = out.replace('__ICONS__', base64.b64encode(open('icons_2x.png', 'rb').read()).decode())
+open('heineken-strip.html' if STRIP else 'heineken-house.html', 'w').write(out); print(len(out) // 1024, 'KB')

@@ -2,3 +2,5 @@ heineken-house.html
 # client logo files stay out of the public repo: put the supplied PDF here as src_logo.pdf to build
 src_logo.pdf
 logo_src.svg
+icons_2x.png
+heineken-strip.html
