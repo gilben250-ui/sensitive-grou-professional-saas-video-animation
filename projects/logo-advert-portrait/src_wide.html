@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SENSITIVE GROUP - Logo Advert 15 s - LED Strip 15x1 m</title>
+<style>
+/* Brand palette (from the official logo only): blue #003DA7, teal #00C4B4, white #FFFFFF */
+*{margin:0;padding:0}html,body{background:#000;overflow:hidden;width:100%;height:100%}
+#stage{position:absolute;left:0;top:0;width:3840px;height:256px;overflow:hidden;transform-origin:0 0;background:#003DA7}
+.circ{position:absolute;left:1920px;top:128px;width:0;height:0;border-radius:50%;transform:translate(-50%,-50%)}
+#cT{background:#00C4B4}#cW{background:#FFFFFF}
+#stage canvas{position:absolute;left:0;top:0}
+</style></head><body>
+<div id="stage"><div class="circ" id="cT"></div><div class="circ" id="cW"></div></div>
+<script type="module">
+__THREE__
+{
+const PATHS = __PATHS__;
+const W = 3840, H = 256, D = 15;
+window.VIDEO = { w: W, h: H, duration: D };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg = (t, a, b) => clamp((t - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k, PI = Math.PI;
+const eo = x => 1 - Math.pow(1 - clamp(x), 3), eo4 = x => 1 - Math.pow(1 - clamp(x), 4);
+const ease = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const sm = x => (x = clamp(x), x * x * (3 - 2 * x));
+const $ = id => document.getElementById(id);
+const BLUE = 0x003DA7, TEAL = 0x00C4B4, WHITE = 0xFFFFFF;
+
+const renderer = new WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(window.devicePixelRatio || 1); renderer.setSize(W, H); renderer.setClearColor(0, 0);
+renderer.outputColorSpace = SRGBColorSpace; renderer.toneMapping = NoToneMapping; renderer.localClippingEnabled = true;
+$('stage').appendChild(renderer.domElement);
+const scene = new Scene();
+const hemi = new HemisphereLight(WHITE, BLUE, 1.0); scene.add(hemi);
+const key = new DirectionalLight(WHITE, 2.0); key.position.set(-5, 6, 9); scene.add(key);
+const fill = new DirectionalLight(TEAL, 1.3); fill.position.set(7, -3, 5); scene.add(fill);
+const sweep = new DirectionalLight(WHITE, 0); scene.add(sweep); scene.add(sweep.target);
+
+function parse(d) { const sp = new ShapePath(), tk = d.match(/[MLCZ]|-?[\d.]+/g); let i = 0, c = '';
+  const n = () => parseFloat(tk[i++]), m = () => -n();
+  while (i < tk.length) { if (/[MLCZ]/.test(tk[i])) c = tk[i++];
+    if (c === 'M') { sp.moveTo(n(), m()); c = 'L'; } else if (c === 'L') sp.lineTo(n(), m()); else if (c === 'C') sp.bezierCurveTo(n(), m(), n(), m(), n(), m()); else if (c === 'Z') { const p = sp.currentPath; if (p && p.curves.length) p.closePath(); } }
+  return sp; }
+// wordmark wipes: clipping planes keep x <= constant
+const clipTop = new Plane(new Vector3(-1, 0, 0), -99), clipBot = new Plane(new Vector3(-1, 0, 0), -99);
+// faces = exact brand colour (flat); sides = lit, same hue, so the depth reads
+const mk = (basic, col, clip) => basic ? new MeshBasicMaterial({ color: col, clippingPlanes: clip }) : new MeshStandardMaterial({ color: col, roughness: .3, metalness: .1, clippingPlanes: clip });
+const M = { markF: mk(1, WHITE), markS: mk(0, WHITE), topF: mk(1, WHITE, [clipTop]), topS: mk(0, WHITE, [clipTop]), botF: mk(1, TEAL, [clipBot]), botS: mk(0, TEAL, [clipBot]) };
+const K = 12.6 / 480;
+const LOGO = new Group(), LOGO_IN = new Group(); LOGO.add(LOGO_IN); scene.add(LOGO);
+const parts = PATHS.map(it => {
+  const mark = it.kind === 'mark', depth = mark ? .5 : .26;
+  const geo = new ExtrudeGeometry(parse(it.d).toShapes(true), { depth: depth / K, bevelEnabled: true, bevelThickness: .06 / K, bevelSize: .03 / K, bevelSegments: 8, curveSegments: mark ? 64 : 24 });
+  geo.translate(it.x, -it.y, -depth / K / 2); geo.scale(K, K, K); geo.computeBoundingBox(); geo.computeVertexNormals();
+  const c = new Vector3(); geo.boundingBox.getCenter(c); geo.translate(-c.x, -c.y, -c.z);
+  const mats = mark ? [M.markF, M.markS] : it.line === 0 ? [M.topF, M.topS] : [M.botF, M.botS];
+  const pivot = new Group(); pivot.add(new Mesh(geo, mats)); const holder = new Group(); holder.position.copy(c); holder.add(pivot); LOGO_IN.add(holder);
+  return { it, holder, pivot, home: c.clone() };
+});
+LOGO.updateMatrixWorld(true);
+const bb = new Box3().setFromObject(LOGO_IN), ctr = new Vector3(); bb.getCenter(ctr); LOGO_IN.position.set(-ctr.x, -ctr.y, 0);
+const markP = parts[0], MARK = new Vector3(markP.home.x - ctr.x, markP.home.y - ctr.y, 0);
+const topX = [Infinity, -Infinity], botX = [Infinity, -Infinity];
+parts.forEach(p => { if (p.it.kind === 'mark') return; const r = p.it.line === 0 ? topX : botX; const g = p.pivot.children[0].geometry.boundingBox; const x = p.home.x - ctr.x;
+  r[0] = Math.min(r[0], x + g.min.x); r[1] = Math.max(r[1], x + g.max.x); });
+const topY = parts.filter(p => p.it.line === 0)[0].home.y - ctr.y, botY = parts.filter(p => p.it.line === 1)[0].home.y - ctr.y;
+// thin light edges that lead each wordmark wipe
+const edge = col => { const m = new Mesh(new BoxGeometry(.05, 1.25, .5), new MeshBasicMaterial({ color: col })); scene.add(m); return m; };
+const eTop = edge(TEAL), eBot = edge(WHITE);
+
+const cam = new PerspectiveCamera(12, W / H, .05, 300);
+const T = new Vector3();
+window.seek = function (t) {
+  t = clamp(t, 0, D - 1e-6);
+  /* mark: slow turn to camera during the macro opening (no spin) */
+  const turn = ease(seg(t, 0, 5));
+  markP.pivot.rotation.set(lerp(.38, 0, turn), lerp(-.8, 0, turn), 0);
+  LOGO.rotation.set(Math.sin(t * .5) * .02 * seg(t, 5, 7), Math.sin(t * .4 + .5) * .07 * seg(t, 5, 8), 0);
+  /* wordmark wipes left to right with a thin light edge */
+  const wt = ease(seg(t, 5.5, 7.3)), wb = ease(seg(t, 6.0, 7.8));
+  const cxT = lerp(topX[0] - .3, topX[1] + .4, wt), cxB = lerp(botX[0] - .3, botX[1] + .4, wb);
+  clipTop.constant = wt <= 0 ? -99 : wt >= 1 ? 99 : cxT; clipBot.constant = wb <= 0 ? -99 : wb >= 1 ? 99 : cxB;
+  eTop.visible = wt > 0 && wt < 1; eTop.position.set(cxT, topY, 0); eTop.scale.y = Math.sin(PI * wt);
+  eBot.visible = wb > 0 && wb < 1; eBot.position.set(cxB, botY, 0); eBot.scale.y = Math.sin(PI * wb);
+  /* camera: macro on the mark -> pull back -> pan to the full logo -> slow push */
+  const pull = ease(seg(t, .0, 4.8)), pan = ease(seg(t, 4.9, 7.9));
+  T.set(lerp(MARK.x, 0, pan), lerp(MARK.y, 0, pan), 0);
+  let dist = lerp(8, 16, pull); dist = lerp(dist, 18.5, pan); dist -= 1.5 * sm(seg(t, 8.6, 15));
+  const ox = lerp(1.4, 0, pull) + Math.sin(t * .35) * .25, oy = lerp(-.35, 0, pull) + Math.sin(t * .3) * .04;
+  cam.position.set(T.x + ox, T.y + oy, dist); cam.lookAt(T);
+  /* light: glint along the bevels in the opening, sweep across the full logo at the hold */
+  const g1 = seg(t, .6, 3.6), g2 = seg(t, 9.0, 10.6);
+  sweep.intensity = 3.2 * Math.sin(PI * g1) + 3.6 * Math.sin(PI * g2);
+  sweep.position.set(g2 > 0 ? lerp(-14, 14, ease(g2)) : lerp(-6, 6, ease(g1)) + MARK.x, 3, 7); sweep.target.position.set(T.x, 0, 0);
+  /* end: teal then white circles open from the centre; logo turns to its colour version */
+  const rT = eo4(seg(t, 11.0, 12.0)) * 1960, rW = eo4(seg(t, 11.4, 12.4)) * 1960;
+  $('cT').style.width = $('cT').style.height = 2 * rT + 'px'; $('cW').style.width = $('cW').style.height = 2 * rW + 'px';
+  const onWhite = t >= 11.4;
+  [M.markF, M.markS, M.topF, M.topS].forEach(m => m.color.setHex(onWhite ? BLUE : WHITE));
+  [M.botF, M.botS].forEach(m => m.color.setHex(t >= 11.06 && t < 11.4 ? WHITE : TEAL));
+  hemi.groundColor.setHex(onWhite ? TEAL : BLUE);
+  const pop = t > 11 ? 1 + .04 * Math.sin(PI * seg(t, 11.0, 11.8)) : 1; LOGO.scale.setScalar(pop);
+  renderer.domElement.style.opacity = sm(seg(t, 0, .8));
+  renderer.render(scene, cam);
+};
+seek(0);
+if (!location.search.includes('render')) { const st = $('stage'); const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H); st.style.transform = `scale(${s})`; st.style.left = (innerWidth - W * s) / 2 + 'px'; st.style.top = (innerHeight - H * s) / 2 + 'px'; };
+  addEventListener('resize', fit); fit(); const t0 = performance.now(); (function loop() { seek(((performance.now() - t0) / 1000) % D); requestAnimationFrame(loop); })(); }
+}
+</script></body></html>
