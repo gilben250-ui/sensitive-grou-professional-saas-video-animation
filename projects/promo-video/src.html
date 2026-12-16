@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sensitive Group — Promo</title>
+<style>
+@font-face{font-family:'Bebas Neue';src:url(data:font/woff2;base64,__BEBAS__) format('woff2');font-weight:400;font-display:block}
+@font-face{font-family:'Jakarta';src:url(data:font/woff2;base64,__JAK__) format('woff2');font-weight:300 800;font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0b0b0c;overflow:hidden;width:100%;height:100%}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#F7F7F8;overflow:hidden;transform-origin:0 0;font-family:'Jakarta',sans-serif;color:#111114;-webkit-font-smoothing:antialiased}
+.layer{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;display:none}
+.cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.abs{position:absolute;white-space:nowrap}
+canvas.full{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none}
+/* titles */
+.tline{position:absolute;left:960px;top:540px;white-space:nowrap;font-size:30px;font-weight:600;letter-spacing:-0.015em;isolation:isolate}
+.tline .w{display:inline-block}
+.hlwrap{position:relative;display:inline-block}
+.hlbox{position:absolute;left:-0.16em;right:-0.16em;top:0.02em;bottom:-0.02em;background:rgba(198,46,31,.17);border-radius:.16em;transform-origin:0 50%;z-index:-1}
+/* ui */
+.card{position:absolute;background:#fff;border:1px solid #E7E7EC;border-radius:24px;box-shadow:0 24px 60px rgba(17,17,20,.06),0 2px 6px rgba(17,17,20,.03)}
+.sec{color:#8A8A94}
+.chip{position:absolute;height:46px;padding:0 20px;border-radius:23px;border:1px solid #E7E7EC;background:#fff;font-size:17px;font-weight:500;display:flex;align-items:center;gap:8px;white-space:nowrap;color:#3a3a42}
+.chip.on{background:rgba(198,46,31,.09);border-color:rgba(198,46,31,.55);color:#9E2216}
+.chip svg{width:16px;height:16px}
+.btn{position:absolute;height:58px;padding:0 28px;border-radius:14px;background:#111114;color:#fff;font-size:18px;font-weight:600;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.avatar{width:44px;height:44px;border-radius:12px;background:#111114;color:#fff;font-family:'Bebas Neue';font-size:22px;display:flex;align-items:center;justify-content:center;letter-spacing:.02em}
+.row{position:absolute;left:0;right:0}
+.stat{position:absolute;right:32px;top:50%;width:30px;height:30px;margin-top:-15px}
+.pill{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:17px;font-size:15px;font-weight:600;background:rgba(198,46,31,.09);color:#9E2216}
+.pill i{width:8px;height:8px;border-radius:4px;background:#C62E1F;display:block}
+.skel{height:14px;border-radius:7px;background:linear-gradient(90deg,#EEEEF2 0%,#EEEEF2 35%,#F9F9FB 50%,#EEEEF2 65%,#EEEEF2 100%);background-size:300% 100%}
+.bebas{font-family:'Bebas Neue';font-weight:400}
+.tile{position:absolute;background:#fff;border:1px solid #E7E7EC;border-radius:22px;box-shadow:0 14px 34px rgba(17,17,20,.06);display:flex;align-items:center;justify-content:center;font-weight:700;color:#2b2b31;letter-spacing:-.01em;white-space:nowrap}
+#cursor{position:absolute;left:0;top:0;width:30px;height:30px;pointer-events:none}
+.ripple{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:2px solid rgba(198,46,31,.6)}
+/* preview controls */
+#ui{position:fixed;left:0;right:0;bottom:0;height:52px;background:#16161a;display:flex;align-items:center;gap:12px;padding:0 16px;font:13px system-ui;color:#ccc;z-index:10}
+#ui button{background:#C62E1F;color:#fff;border:0;border-radius:6px;padding:7px 16px;font-weight:600;cursor:pointer}
+#ui input{flex:1}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="dots" class="full" width="1920" height="1080"></canvas>
+  <canvas id="grad" class="full" width="960" height="540"></canvas>
+
+  <!-- INTRO -->
+  <div class="layer" id="L_intro"><div class="abs" id="introWord" style="left:960px;top:540px;font-size:26px;font-weight:500;color:#8A8A94;letter-spacing:.02em">Introducing</div></div>
+
+  <!-- BRAND / END wordmark -->
+  <div class="layer" id="L_brand">
+    <div class="abs" id="wm" style="left:960px;top:520px;text-align:center;color:#fff">
+      <div id="wmTop" style="font-size:78px;font-weight:800;letter-spacing:.04em;line-height:1">SENSITIVE</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px">
+        <i id="wmL" style="display:block;height:3px;width:120px;background:#fff;transform-origin:100% 50%"></i>
+        <span style="font-size:44px;font-weight:300;letter-spacing:.14em;line-height:1">GROUP</span>
+        <i id="wmR" style="display:block;height:3px;width:120px;background:#fff;transform-origin:0 50%"></i>
+      </div>
+    </div>
+    <div class="abs" id="wmSub" style="left:960px;top:640px;font-size:20px;font-weight:500;color:rgba(255,255,255,.72);letter-spacing:.08em">COMMUNICATION &nbsp;·&nbsp; PCO &nbsp;·&nbsp; EVENT MANAGEMENT</div>
+    <div class="abs" id="wmUrl" style="left:960px;top:660px;font-size:22px;font-weight:500;color:rgba(255,255,255,.85);letter-spacing:.02em">www.sensitive.co.rw</div>
+  </div>
+
+  <!-- UI1: brief composer -->
+  <div class="layer" id="L_ui1"><div class="cam" id="C_ui1">
+    <div class="card" id="u1card" style="left:410px;top:230px;width:1100px;height:620px">
+      <div class="abs" style="left:36px;top:32px;display:flex;align-items:center;gap:14px">
+        <div class="avatar" style="background:#C62E1F">S</div>
+        <div><div style="font-size:18px;font-weight:700">Sensitive Group</div><div class="sec" style="font-size:14px;font-weight:500;margin-top:2px">New project brief</div></div>
+      </div>
+      <div class="abs" style="right:36px;top:40px"><span class="pill" style="background:#F2F2F5;color:#6b6b75"><i style="background:#B5B5BF"></i>Draft</span></div>
+      <div class="abs sec" style="left:36px;top:118px;font-size:16px;font-weight:600">What are we creating?</div>
+      <div class="abs" style="left:36px;top:150px;width:1028px;height:150px;border-radius:16px;background:#FAFAFB;border:1px solid #E7E7EC">
+        <div class="abs" id="u1ph" style="left:28px;top:30px;font-size:34px;font-weight:500;color:#B9B9C2">Describe your event, campaign or conference…</div>
+        <div class="abs" id="u1txt" style="left:28px;top:30px;font-size:34px;font-weight:500;letter-spacing:-.01em"><span id="u1typed"></span></div>
+        <div class="abs" id="u1caret" style="left:28px;top:30px;width:3px;height:44px;background:#C62E1F;border-radius:2px"></div>
+      </div>
+      <div class="abs sec" style="left:36px;top:332px;font-size:16px;font-weight:600">Services</div>
+      <div class="abs" id="u1chips" style="left:36px;top:366px;width:1028px;height:110px"></div>
+      <div class="abs" style="left:0;right:0;top:520px;height:1px;background:#EFEFF3"></div>
+      <div class="abs sec" style="left:36px;top:556px;font-size:17px;font-weight:500">Kigali, Rwanda &nbsp;·&nbsp; 21 – 28 September 2025</div>
+      <div class="btn" id="u1btn" style="right:36px;top:538px"><span id="u1btnIcon" style="display:none;width:20px;height:20px"></span><span id="u1btnTxt">Start project</span></div>
+    </div>
+    <div id="u1rip"></div>
+    <svg id="cursor1" class="cursorSvg" style="position:absolute;width:30px;height:30px" viewBox="0 0 24 24"><path d="M4 2.5v17.2l4.6-4.3 2.9 6.6 3-1.3-2.9-6.5 6.4-.2z" fill="#111114" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  </div></div>
+
+  <!-- UI2: approach steps -->
+  <div class="layer" id="L_ui2"><div class="cam" id="C_ui2">
+    <div class="card" style="left:560px;top:90px;width:800px;height:900px">
+      <div class="abs" style="left:36px;top:32px">
+        <div style="font-size:24px;font-weight:700;letter-spacing:-.01em">UCI Road World Championships 2025</div>
+        <div class="sec" style="font-size:15px;font-weight:500;margin-top:4px">Our approach &nbsp;·&nbsp; Kigali, Rwanda</div>
+      </div>
+      <div class="abs bebas" id="u2count" style="right:36px;top:30px;font-size:46px;line-height:1;color:#111114">0/8</div>
+      <div class="abs" style="left:0;right:0;top:112px;height:1px;background:#EFEFF3"></div>
+      <div class="abs" id="u2rows" style="left:0;top:122px;width:800px;height:680px"></div>
+      <div class="abs" style="left:36px;right:36px;top:832px;height:10px;border-radius:5px;background:#F0F0F3"><div id="u2bar" style="height:10px;border-radius:5px;background:#C62E1F;width:0"></div></div>
+    </div>
+  </div></div>
+
+  <!-- UI3: portfolio table -->
+  <div class="layer" id="L_ui3"><div class="cam" id="C_ui3">
+    <div class="card" id="u3card" style="left:210px;top:160px;width:1500px;height:760px">
+      <div class="abs" style="left:40px;top:34px"><div style="font-size:26px;font-weight:700;letter-spacing:-.01em">Portfolio</div><div class="sec" style="font-size:15px;font-weight:500;margin-top:4px">Selected projects</div></div>
+      <div class="abs" style="right:40px;top:40px;display:flex;gap:8px;font-size:15px;font-weight:600">
+        <span class="pill" style="background:#111114;color:#fff">All</span><span class="pill" style="background:#F2F2F5;color:#6b6b75">Sports</span><span class="pill" style="background:#F2F2F5;color:#6b6b75">Conferences</span><span class="pill" style="background:#F2F2F5;color:#6b6b75">Campaigns</span>
+      </div>
+      <div class="abs sec" style="left:40px;top:128px;width:1420px;height:20px;font-size:13px;font-weight:700;letter-spacing:.08em">
+        <span class="abs" style="left:0">PROJECT</span><span class="abs" style="left:520px">LOCATION</span><span class="abs" style="left:760px">TYPE</span><span class="abs" style="left:990px">SCOPE</span><span class="abs" style="left:1270px">STATUS</span>
+      </div>
+      <div class="abs" style="left:0;right:0;top:160px;height:1px;background:#EFEFF3"></div>
+      <div class="abs" id="u3rows" style="left:40px;top:160px;width:1420px;height:560px"></div>
+    </div>
+    <div class="card" id="u3pop" style="left:690px;top:300px;width:560px;height:360px;border-radius:20px;box-shadow:0 30px 70px rgba(17,17,20,.12)">
+      <div class="abs" style="left:30px;top:28px;display:flex;gap:14px;align-items:center"><div class="avatar">UCI</div><div><div style="font-size:19px;font-weight:700">UCI Road World Championships</div><div class="sec" style="font-size:14px;font-weight:500">21 – 28 September 2025 &nbsp;·&nbsp; Kigali</div></div></div>
+      <div class="abs" style="left:30px;top:104px;width:500px;white-space:normal;font-size:16px;line-height:1.5;color:#3a3a42">Kigali made history as the <b style="color:#111114">first African city</b> to host the UCI Road World Championships.</div>
+      <div class="abs sec" style="left:30px;top:190px;font-size:13px;font-weight:700;letter-spacing:.08em">WE DELIVERED</div>
+      <div class="abs" id="u3popList" style="left:30px;top:220px;width:500px;height:110px"></div>
+    </div>
+    <div id="u3rip"></div>
+    <svg id="cursor3" style="position:absolute;width:30px;height:30px" viewBox="0 0 24 24"><path d="M4 2.5v17.2l4.6-4.3 2.9 6.6 3-1.3-2.9-6.5 6.4-.2z" fill="#111114" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  </div></div>
+
+  <!-- UI4: services + talent -->
+  <div class="layer" id="L_ui4"><div class="cam" id="C_ui4"><div id="u4wrap"></div></div></div>
+
+  <!-- PROOF -->
+  <div class="layer" id="L_proof"><div class="tline" id="proofLine">Reaching <span class="hlwrap"><span class="hlbox" id="proofHl"></span><span style="display:inline-block;position:relative;font-variant-numeric:tabular-nums"><span style="visibility:hidden">10,000+</span><span id="proofNum" style="position:absolute;right:0.62em;top:0">0</span></span></span> retail touchpoints across Rwanda.</div></div>
+
+  <!-- CLIENTS -->
+  <div class="layer" id="L_clients"><div id="tiles"></div><div class="tline" id="clientLine">Trusted by <span class="hlwrap"><span class="hlbox" id="clientHl"></span>leading brands</span> across Africa.</div></div>
+
+  <!-- CLOSER -->
+  <div class="layer" id="L_closer"><div class="tline" id="closeLine" style="color:#fff;line-height:1.25">Impactful <span class="hlwrap" id="rotWrap" style="vertical-align:top;overflow:visible"><span class="hlbox" style="background:rgba(255,255,255,.16)"></span><span id="rotBox" style="display:inline-block;position:relative;height:1.25em;line-height:1.25;overflow:hidden;vertical-align:top"></span></span>, delivered.</div></div>
+</div>
+
+<div id="ui"><button id="pp">Play</button><input id="scrub" type="range" min="0" max="1000" value="0"><span id="tc">0.00</span></div>
+
+<script>
+/* ================= BEAT SHEET (seconds) =================
+ 0.0  "Introducing" fades up on light canvas                      | soft pad starts
+ 2.0  Brand gradient (charcoal → lion red) wipes in, SENSITIVE GROUP | whoosh, plucks enter
+ 6.4  Title: "Every great event starts with one brief."  push-in   | whoosh, drums enter
+ 9.8  UI: brief composer, typing the UCI brief, camera rides caret | key ticks
+13.1  chips selected (Sports event, Brand identity, Venue renders) | clicks
+14.4  "Start project" → spinner → "Team assigned"                  | click, tick
+17.2  Title: "Eight steps. Zero guesswork."                         | whoosh
+20.6  UI: 8-step approach list ticks off, camera rides the list    | tick per step
+28.6  Title: "Built for the moments that matter."                  | whoosh, snare enters
+32.0  UI: portfolio table fills, statuses resolve, popover on UCI  | pops, ticks, click
+40.2  Title: "One team. Every channel."                            | whoosh
+43.6  UI: 4 service cards glide, pull-back reveals talent count-up | pops, count ticks
+50.0  Proof: "Reaching 10,000+ retail touchpoints across Rwanda."  | count shimmer
+53.8  Clients: tiles float in with parallax                        | soft swells
+58.0  Closer on gradient: "Impactful [events/conferences/...], delivered." | riser + lift
+62.2  End card: SENSITIVE GROUP + www.sensitive.co.rw              | chime, ring out
+66.0  end
+=========================================================== */
+window.VIDEO = { w: 1920, h: 1080, duration: 66 };
+const RENDER = location.search.includes('render');
+
+function spring(t, w = 14, z = 0.82) { if (t <= 0) return 0; if (z >= 1) return 1 - Math.exp(-w * t) * (1 + w * t); const wd = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t)); }
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const easeOut = x => (x = clamp(x), 1 - Math.pow(1 - x, 3));
+const linear = x => clamp(x);
+const lerp = (a, b, k) => a + (b - a) * k;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const kf = keys => t => { if (t <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) { const [a, va] = keys[i - 1], [b, vb, e = ease] = keys[i]; if (t <= b) return lerp(va, vb, e((t - a) / (b - a))); } return keys[keys.length - 1][1]; };
+const rng = s => () => (s = (s + 0x6D2B79F5) | 0, s = Math.imul(s ^ (s >>> 15), 1 | s), s ^= s + Math.imul(s ^ (s >>> 7), 61 | s), ((s ^ (s >>> 14)) >>> 0) / 4294967296);
+const $ = id => document.getElementById(id);
+const RED = '#C62E1F';
+const CHECK = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M5 12.5l4.2 4.2L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* ---------- timeline ---------- */
+const S = {
+  intro: [0, 2.4], brand: [2.0, 6.8], t1: [6.4, 10.2], ui1: [9.8, 17.6], t2: [17.2, 21.0], ui2: [20.6, 29.0],
+  t3: [28.6, 32.4], ui3: [32.0, 40.6], t4: [40.2, 44.0], ui4: [43.6, 50.4], proof: [50.0, 54.2],
+  clients: [53.8, 58.4], closer: [58.0, 62.6], end: [62.2, 66.0]
+};
+const U1 = { typeA: 0.5, cps: 25, clicks: [3.3, 3.65, 4.0], btn: 4.6, done: 5.35 };
+const U1TEXT = 'Bring the UCI Road World Championships to Kigali.';
+const U2 = { first: 0.8, gap: 0.62, run: 0.48 };
+const U3 = { row0: 0.4, rowGap: 0.5, resolve: 0.9, click: 3.9 };
+const FADE = 0.38;
+
+function layerVis(el, t, [a, b], fin = FADE, fout = FADE) {
+  const o = Math.min(seg(t, a, a + fin), 1 - seg(t, b - fout, b));
+  if (o <= 0) { el.style.display = 'none'; return 0; }
+  el.style.display = 'block'; el.style.opacity = o;
+  el.style.filter = o < 1 ? `blur(${((1 - o) * 7).toFixed(2)}px)` : 'none';
+  return o;
+}
+function camSet(el, cx, cy, s) { el.style.transform = `translate(${960 - cx * s}px,${540 - cy * s}px) scale(${s})`; }
+function pos(el, root) { let x = 0, y = 0; while (el && el !== root) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return { x, y }; }
+
+/* ---------- brand gradient (canvas, half-res) ---------- */
+const gc = $('grad'), gx = gc.getContext('2d');
+function drawGrad(t) {
+  const W = 960, H = 540;
+  const g = gx.createLinearGradient(0, H, W, 0);
+  g.addColorStop(0, '#0D0A0B'); g.addColorStop(.42, '#2A0D0B'); g.addColorStop(.78, '#7A1712'); g.addColorStop(1, '#B4301C');
+  gx.fillStyle = g; gx.fillRect(0, 0, W, H);
+  gx.save(); gx.translate(W / 2, H / 2); gx.rotate(-0.52);
+  for (let k = 0; k < 6; k++) {
+    const span = 1500, d = ((k * 270 + t * (22 + k * 5)) % span) - span / 2, w = 150 + k * 30;
+    const lg = gx.createLinearGradient(0, d - w, 0, d + w);
+    const a = 0.07 + (k % 3) * 0.025;
+    lg.addColorStop(0, 'rgba(255,140,90,0)'); lg.addColorStop(.5, `rgba(255,140,90,${a})`); lg.addColorStop(1, 'rgba(255,140,90,0)');
+    gx.fillStyle = lg; gx.fillRect(-1100, d - w, 2200, w * 2);
+  }
+  gx.restore();
+  const v = gx.createRadialGradient(W * .5, H * .5, H * .2, W * .5, H * .5, W * .75);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.45)');
+  gx.fillStyle = v; gx.fillRect(0, 0, W, H);
+}
+
+/* ---------- dots canvas (proof) ---------- */
+const dc = $('dots'), dx = dc.getContext('2d');
+const DOTS = (() => { const r = rng(7), a = []; for (let y = 14; y < 1080; y += 30) for (let x = 14; x < 1920; x += 30) a.push([x, y, r()]); return a; })();
+function drawDots(u) {
+  dx.clearRect(0, 0, 1920, 1080);
+  const lit = clamp(u / 1.9) * 0.16, off = u * 6;
+  for (const [x0, y0, r] of DOTS) {
+    const x = x0 - off, y = y0;
+    const dxn = (x - 960) / 960, dyn = (y - 540) / 540, d = Math.sqrt(dxn * dxn * .8 + dyn * dyn);
+    const fade = clamp((d - 0.28) / 0.5);
+    if (fade <= 0) continue;
+    const on = r < lit && d > 0.35;
+    dx.fillStyle = on ? `rgba(198,46,31,${0.75 * fade})` : `rgba(17,17,20,${0.12 * fade})`;
+    dx.beginPath(); dx.arc(x, y, on ? 3.2 : 1.8, 0, 6.283); dx.fill();
+  }
+}
+
+/* ---------- titles ---------- */
+const TITLES = {
+  t1: ['Every great event starts with ', ['one brief'], '.'],
+  t2: ['Eight steps. ', ['Zero guesswork.']],
+  t3: ['Built for the ', ['moments that matter'], '.'],
+  t4: ['One team. ', ['Every channel.']],
+};
+const T = {};
+for (const [id, parts] of Object.entries(TITLES)) {
+  const L = document.createElement('div'); L.className = 'layer'; L.id = 'L_' + id;
+  const cam = document.createElement('div'); cam.className = 'cam'; L.appendChild(cam);
+  const line = document.createElement('div'); line.className = 'tline'; cam.appendChild(line);
+  const words = []; let hl = null;
+  for (const p of parts) {
+    const isHl = Array.isArray(p), txt = isHl ? p[0] : p;
+    let host = line;
+    if (isHl) { const w = document.createElement('span'); w.className = 'hlwrap'; hl = document.createElement('span'); hl.className = 'hlbox'; w.appendChild(hl); line.appendChild(w); host = w; }
+    txt.split(/(\s+)/).forEach(tok => {
+      if (!tok) return;
+      if (/^\s+$/.test(tok)) { host.appendChild(document.createTextNode(' ')); return; }
+      const s = document.createElement('span'); s.className = 'w'; s.textContent = tok; host.appendChild(s); words.push(s);
+    });
+  }
+  document.getElementById('stage').insertBefore(L, $('L_proof'));
+  T[id] = { L, cam, line, words, hl };
+}
+function seekTitle(id, t) {
+  const o = T[id], [a, b] = S[id];
+  if (!layerVis(o.L, t, S[id])) return;
+  const u = t - a;
+  o.words.forEach((w, i) => { const k = easeOut(seg(u, 0.12 + i * 0.085, 0.47 + i * 0.085)); w.style.opacity = k; w.style.transform = `translateY(${(1 - k) * 10}px)`; });
+  const lw = o.line.offsetWidth, lh = o.line.offsetHeight;
+  o.line.style.marginLeft = (-lw / 2) + 'px'; o.line.style.marginTop = (-lh / 2) + 'px';
+  const S1 = 0.74 * 1920 / lw;
+  const s = kf([[0.35, 1], [1.45, S1], [b - a, S1 * 1.07, linear]])(u);
+  camSet(o.cam, 960, 540, s);
+  if (o.hl) o.hl.style.transform = `scaleX(${easeOut(seg(u, 1.5, 2.05))})`;
+}
+
+/* ---------- UI1 build ---------- */
+const CHIPS = ['Conference', 'Sports event', 'Brand identity', 'Digital & social', 'Venue renders', 'Activation'];
+const CHIP_ON = { 1: 0, 2: 1, 4: 2 };  // chip index -> click order
+const chipEls = (() => { const host = $('u1chips'); let x = 0, y = 0; return CHIPS.map((c, i) => { const e = document.createElement('div'); e.className = 'chip'; e.innerHTML = `<span class="ck" style="width:16px;height:16px;display:none;color:${RED}">${CHECK}</span>${c}`; host.appendChild(e); return e; }); })();
+function layoutChips() { let x = 0; chipEls.forEach(e => { e.style.left = x + 'px'; e.style.top = '0px'; x += e.offsetWidth + 12; }); }
+function spinner(u, color = RED) { return `<svg viewBox="0 0 24 24" width="100%" height="100%" style="transform:rotate(${(u * 400) % 360}deg)"><circle cx="12" cy="12" r="9" fill="none" stroke="${color}" stroke-opacity=".18" stroke-width="2.6"/><path d="M12 3a9 9 0 0 1 9 9" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round"/></svg>`; }
+const measC = document.createElement('canvas').getContext('2d');
+function textW(s) { measC.font = '500 34px Jakarta'; measC.letterSpacing = '-0.34px'; return measC.measureText(s).width; }
+function ripple(host, x, y, u) { const k = seg(u, 0, 0.45); if (k <= 0 || k >= 1) return ''; return `<div class="ripple" style="left:${x}px;top:${y}px;transform:scale(${0.3 + k * 1.1});opacity:${1 - k}"></div>`; }
+
+function seekUI1(t) {
+  const L = $('L_ui1'); if (!layerVis(L, t, S.ui1)) return;
+  const u = t - S.ui1[0];
+  layoutChips();
+  // typing
+  const nf = clamp((u - U1.typeA) * U1.cps, 0, U1TEXT.length), n = Math.floor(nf);
+  $('u1typed').textContent = U1TEXT.slice(0, n);
+  $('u1ph').style.display = n > 0 ? 'none' : 'block';
+  const w0 = textW(U1TEXT.slice(0, n)), w1 = n < U1TEXT.length ? textW(U1TEXT.slice(0, n + 1)) : w0;
+  const cw = lerp(w0, w1, nf - n);
+  const typing = u > U1.typeA - 0.2 && u < U1.typeA + U1TEXT.length / U1.cps + 0.15;
+  $('u1caret').style.left = (28 + w0 + 1) + 'px';
+  $('u1caret').style.opacity = u > U1.btn ? 0 : (typing ? 1 : (Math.floor(u * 2.2) % 2 ? 0.0 : 1));
+  // chips
+  chipEls.forEach((e, i) => { const ord = CHIP_ON[i]; const on = ord !== undefined && u >= U1.clicks[ord]; e.classList.toggle('on', on); e.querySelector('.ck').style.display = on ? 'block' : 'none'; });
+  // button
+  const bI = $('u1btnIcon'), bT = $('u1btnTxt'), btn = $('u1btn');
+  if (u < U1.btn) { bI.style.display = 'none'; bT.textContent = 'Start project'; btn.style.background = '#111114'; }
+  else if (u < U1.done) { bI.style.display = 'block'; bI.innerHTML = spinner(u, '#fff'); bT.textContent = 'Assembling team'; btn.style.background = '#111114'; }
+  else { bI.style.display = 'block'; bI.innerHTML = `<span style="display:block;width:20px;height:20px;color:#fff">${CHECK}</span>`; bT.textContent = 'Team assigned'; btn.style.background = RED; }
+  const press = (tc) => 1 - 0.05 * Math.sin(Math.PI * seg(u, tc - 0.02, tc + 0.12));
+  btn.style.transform = `scale(${press(U1.btn)})`;
+  // positions
+  const card = $('u1card'), root = $('C_ui1'), cp = pos(card, root);
+  const chipPos = i => { const p = pos(chipEls[i], root); return [p.x + chipEls[i].offsetWidth / 2, p.y + 23]; };
+  const bp = pos(btn, root), btnC = [bp.x + btn.offsetWidth / 2, bp.y + 29];
+  const targets = [chipPos(1), chipPos(2), chipPos(4)];
+  // cursor path
+  const ck = [[2.7, 1560], [U1.clicks[0] - 0.08, targets[0][0]], [U1.clicks[1] - 0.08, targets[1][0]], [U1.clicks[2] - 0.08, targets[2][0]], [U1.btn - 0.1, btnC[0]]];
+  const cyk = [[2.7, 900], [U1.clicks[0] - 0.08, targets[0][1]], [U1.clicks[1] - 0.08, targets[1][1]], [U1.clicks[2] - 0.08, targets[2][1]], [U1.btn - 0.1, btnC[1]]];
+  const mx = kf(ck)(u), my = kf(cyk)(u) - 18 * Math.sin(Math.PI * ((u - 2.7) % 0.35) / 0.35) * 0; // gentle (eased) path
+  const arc = Math.sin(Math.PI * clamp(((u - 2.7) / 0.38) % 1)) * 14;
+  const cur = $('cursor1'), cuo = seg(u, 2.75, 3.0) * (1 - seg(u, 6.2, 6.5));
+  let pr = 1; [...U1.clicks, U1.btn].forEach(c => pr = Math.min(pr, 1 - 0.14 * Math.sin(Math.PI * seg(u, c - 0.02, c + 0.12))));
+  cur.style.opacity = cuo; cur.style.transform = `translate(${mx - 6}px,${my - 4 - arc * (u < U1.btn ? 1 : 0)}px) scale(${pr})`;
+  $('u1rip').innerHTML = [...U1.clicks.map((c, i) => ripple(null, targets[i][0], targets[i][1], u - c)), ripple(null, btnC[0], btnC[1], u - U1.btn)].join('');
+  // camera
+  const caretX = cp.x + 36 + 28 + cw, inputCY = cp.y + 150 + 75;
+  const follow = Math.max(900, caretX - 200);
+  const tEnd = U1.typeA + U1TEXT.length / U1.cps + 0.1;
+  const followEnd = Math.max(900, cp.x + 36 + 28 + textW(U1TEXT) - 200);
+  let cx, cy, s;
+  const sK = kf([[0, 2.25], [0.6, 2.1], [tEnd + 0.15, 2.1], [tEnd + 0.85, 1.42], [U1.done + 0.2, 1.42], [U1.done + 1.1, 1.0], [7.8, 0.96, linear]]);
+  s = sK(u);
+  if (u < tEnd) { cx = follow; cy = inputCY; }
+  else { cx = kf([[tEnd, followEnd], [tEnd + 0.85, 1000], [U1.done + 0.2, 1010], [U1.done + 1.1, 960]])(u); cy = kf([[tEnd, inputCY], [tEnd + 0.85, 660], [U1.done + 0.2, 665], [U1.done + 1.1, 540]])(u); }
+  camSet($('C_ui1'), cx, cy, s);
+}
+
+/* ---------- UI2 build ---------- */
+const STEPS = [
+  ['Discovery', 'Understand the brief, the audience and the goals'], ['Research', 'Market, venue and audience insight'],
+  ['Sketch', 'First ideas on paper'], ['Strategise', 'Plan, budget and timeline'], ['Ideate', 'Creative ideas and experiences'],
+  ['Concept', 'Brand identity and design system'], ['Feedback', 'Review with the client and refine'], ['Delivery', 'On-site execution, on time']];
+const ROWH = 84;
+const stepEls = STEPS.map(([n, d], i) => {
+  const r = document.createElement('div'); r.className = 'row'; r.style.top = (i * ROWH) + 'px'; r.style.height = ROWH + 'px';
+  r.innerHTML = `<div class="abs bg" style="left:16px;right:16px;top:6px;bottom:6px;border-radius:14px"></div>
+    <div class="abs bebas num" style="left:36px;top:20px;width:44px;height:44px;border-radius:12px;background:#F2F2F5;display:flex;align-items:center;justify-content:center;font-size:24px;color:#6b6b75">${String(i + 1).padStart(2, '0')}</div>
+    <div class="abs" style="left:100px;top:16px;font-size:20px;font-weight:700">${n}</div>
+    <div class="abs sec" style="left:100px;top:44px;font-size:15px;font-weight:500">${d}</div>
+    <div class="stat"></div>`;
+  $('u2rows').appendChild(r); return r;
+});
+function seekUI2(t) {
+  const L = $('L_ui2'); if (!layerVis(L, t, S.ui2)) return;
+  const u = t - S.ui2[0];
+  let done = 0;
+  stepEls.forEach((r, i) => {
+    const st = U2.first + i * U2.gap, dn = st + U2.run, stat = r.querySelector('.stat'), num = r.querySelector('.num'), bg = r.querySelector('.bg');
+    if (u < st) { stat.innerHTML = '<svg viewBox="0 0 30 30" width="30" height="30"><circle cx="15" cy="15" r="11" fill="none" stroke="#DADAE0" stroke-width="2" stroke-dasharray="3 4"/></svg>'; num.style.background = '#F2F2F5'; num.style.color = '#6b6b75'; bg.style.background = 'transparent'; r.style.opacity = 0.55; }
+    else if (u < dn) { stat.innerHTML = spinner(u); num.style.background = 'rgba(198,46,31,.1)'; num.style.color = RED; bg.style.background = '#FAFAFB'; r.style.opacity = 1; }
+    else { done++; const k = easeOut(seg(u, dn, dn + 0.25)); stat.innerHTML = `<div style="width:30px;height:30px;border-radius:15px;background:${RED};color:#fff;padding:6px;transform:scale(${0.6 + 0.4 * k})">${CHECK}</div>`; num.style.background = '#111114'; num.style.color = '#fff'; bg.style.background = 'transparent'; r.style.opacity = 1; }
+  });
+  $('u2count').textContent = done + '/8';
+  $('u2bar').style.width = (100 * clamp((u - U2.first) / (7 * U2.gap + U2.run))) + '%';
+  const f = clamp((u - U2.first) / U2.gap, 0, 7.4);
+  const rowY = 90 + 122 + f * ROWH + ROWH / 2;
+  const cyF = clamp(rowY, 330, 760);
+  const pb = ease(seg(u, 6.0, 7.0));
+  const s = lerp(kf([[0, 1.95], [0.8, 1.72]])(u), 1.0, pb) * (1 - 0.03 * seg(u, 7.0, 8.4));
+  camSet($('C_ui2'), 960, lerp(cyF, 540, pb), s);
+}
+
+/* ---------- UI3 build ---------- */
+const PROJ = [
+  ['UCI', 'UCI Road World Championships 2025', '21 – 28 September 2025', 'Kigali, Rwanda', 'Sports', 'Brand, digital, venue renders', 'Delivered'],
+  ['AC', 'African Caucus 2025', '30 July – 02 August 2025', 'Bangui, CAR', 'Conference', 'Brand guidelines, social, stage', 'Delivered'],
+  ['KPM', 'Kigali International Peace Marathon', '8 June 2025', 'Kigali, Rwanda', 'Sports', 'Branding, activation', 'Delivered'],
+  ['VR', 'Visit Rwanda Golf Challenge', 'Sponsors party', 'Kigali, Rwanda', 'Gala', 'Event production', 'Delivered'],
+  ['PMC', 'Sensitive PMC Golf League', 'League & S Magazine', 'Rwanda', 'Partnership', 'League, S Magazine', 'Partner']];
+const RH = 104;
+const projEls = PROJ.map((p, i) => {
+  const r = document.createElement('div'); r.className = 'row'; r.style.top = (i * RH) + 'px'; r.style.height = RH + 'px';
+  r.innerHTML = `<div class="abs" style="left:0;top:28px;display:flex;gap:16px;align-items:center"><div class="avatar" style="font-size:${p[0].length > 2 ? 19 : 22}px">${p[0]}</div><div><div style="font-size:19px;font-weight:700">${p[1]}</div><div class="sec" style="font-size:14px;font-weight:500;margin-top:2px">${p[2]}</div></div></div>
+   <div class="abs" style="left:520px;top:40px;font-size:17px;font-weight:500;color:#3a3a42">${p[3]}</div>
+   <div class="abs" style="left:760px;top:40px;font-size:17px;font-weight:500;color:#3a3a42">${p[4]}</div>
+   <div class="abs" style="left:990px;top:40px;font-size:17px;font-weight:500;color:#3a3a42">${p[5]}</div>
+   <div class="abs st" style="left:1270px;top:35px;width:140px"></div>
+   <div class="abs" style="left:-40px;right:-40px;bottom:0;height:1px;background:#F2F2F5"></div>`;
+  $('u3rows').appendChild(r); return r;
+});
+const POPITEMS = ['Brand elements', 'Website & digital', 'Venue renders', 'Signage & backdrops'];
+$('u3popList').innerHTML = POPITEMS.map((x, i) => `<div class="abs pi" style="left:${(i % 2) * 250}px;top:${Math.floor(i / 2) * 46}px;display:flex;gap:10px;align-items:center;font-size:16px;font-weight:600"><span style="width:24px;height:24px;border-radius:12px;background:rgba(198,46,31,.1);color:${RED};padding:4px;display:block">${CHECK}</span>${x}</div>`).join('');
+function seekUI3(t) {
+  const L = $('L_ui3'); if (!layerVis(L, t, S.ui3)) return;
+  const u = t - S.ui3[0];
+  projEls.forEach((r, i) => {
+    const a = U3.row0 + i * U3.rowGap, k = easeOut(seg(u, a, a + 0.4));
+    r.style.opacity = k; r.style.transform = `translateY(${(1 - k) * 16}px)`;
+    const st = r.querySelector('.st'), rs = a + U3.resolve;
+    if (u < rs) st.innerHTML = `<div class="skel" style="width:120px;margin-top:10px;background-position:${(100 - ((u * 90) % 300))}% 0"></div>`;
+    else { const kk = easeOut(seg(u, rs, rs + 0.25)); st.innerHTML = `<span class="pill" style="opacity:${kk};transform:scale(${0.85 + 0.15 * kk});transform-origin:0 50%"><i></i>${PROJ[i][6]}</span>`; }
+    r.style.background = (u > U3.click - 0.4 && i === 0) ? '' : '';
+  });
+  // popover
+  const pk = easeOut(seg(u, U3.click + 0.05, U3.click + 0.4)), pop = $('u3pop');
+  pop.style.display = pk > 0 ? 'block' : 'none'; pop.style.opacity = pk; pop.style.transform = `translateY(${(1 - pk) * 14}px) scale(${0.97 + 0.03 * pk})`;
+  [...document.querySelectorAll('#u3popList .pi')].forEach((e, i) => { const k = easeOut(seg(u, U3.click + 0.45 + i * 0.16, U3.click + 0.75 + i * 0.16)); e.style.opacity = k; e.style.transform = `translateX(${(1 - k) * -8}px)`; });
+  // cursor
+  const target = [210 + 40 + 330, 160 + 160 + 50];
+  const mx = kf([[3.0, 1480], [U3.click - 0.1, target[0]]])(u), my = kf([[3.0, 820], [U3.click - 0.1, target[1]]])(u);
+  const arc = Math.sin(Math.PI * seg(u, 3.0, U3.click - 0.1)) * 40;
+  const pr = 1 - 0.14 * Math.sin(Math.PI * seg(u, U3.click - 0.02, U3.click + 0.12));
+  const cur = $('cursor3'); cur.style.opacity = seg(u, 3.0, 3.25) * (1 - seg(u, 4.3, 4.6));
+  cur.style.transform = `translate(${mx - 6}px,${my - 4 - arc}px) scale(${pr})`;
+  $('u3rip').innerHTML = ripple(null, target[0], target[1], u - U3.click);
+  // camera
+  const cx = kf([[0, 640], [0.4, 640], [2.4, 700], [3.2, 1280], [3.7, 1180], [4.3, 1000], [6.0, 990], [7.0, 960]])(u);
+  const cy = kf([[0, 400], [0.4, 400], [2.4, 560], [3.2, 560], [3.7, 520], [4.3, 490], [6.0, 490], [7.0, 540]])(u);
+  const s = kf([[0, 1.62], [3.2, 1.55], [4.3, 1.5], [6.0, 1.5], [7.0, 1.0], [8.6, 0.97, linear]])(u);
+  camSet($('C_ui3'), cx, cy, s);
+}
+
+/* ---------- UI4 build ---------- */
+const ICONS = {
+  ev: '<path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  atl: '<rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  btl: '<path d="M4 10v4l11 5V5L4 10zM15 9a3 3 0 010 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  dist: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7" cy="18" r="1.8" fill="currentColor"/><circle cx="17" cy="18" r="1.8" fill="currentColor"/>'
+};
+const SERV = [
+  ['ev', 'PCO & Events', 'Conferences and experiences', ['Experiential', 'Board meetings', 'Product launches', 'Sports']],
+  ['atl', 'ATL Advertising', 'High-impact mass media', ['TV & radio', 'Print', 'Outdoor', 'Digital & social']],
+  ['btl', 'BTL Marketing', 'Direct consumer connections', ['Experiential campaigns', 'Activations & roadshows', 'Merchandising', 'Sampling']],
+  ['dist', 'Distribution', 'Nationwide reach', ['Hub-and-spoke', 'Channel partnerships', 'Direct-to-retail', 'Van sales']]];
+const TALENT = [[8, 'Creative'], [3, 'Strategy'], [2, 'Digital'], [1, 'Traffic'], [3, 'Finance'], [49, 'Manpower']];
+(() => {
+  let h = '';
+  SERV.forEach(([ic, ti, sub, items], k) => {
+    const x = 152 + k * 412;
+    h += `<div class="card sv" style="left:${x}px;top:170px;width:380px;height:500px">
+      <div class="abs" style="left:32px;top:34px;width:58px;height:58px;border-radius:16px;background:rgba(198,46,31,.1);color:${RED};padding:15px"><svg viewBox="0 0 24 24" width="28" height="28">${ICONS[ic]}</svg></div>
+      <div class="abs" style="left:32px;top:116px;font-size:26px;font-weight:700;letter-spacing:-.01em">${ti}</div>
+      <div class="abs sec" style="left:32px;top:154px;font-size:16px;font-weight:500">${sub}</div>
+      ${items.map((it, j) => `<div class="abs it" style="left:32px;top:${214 + j * 66}px;width:316px;height:52px;border-radius:12px;background:#FAFAFB;border:1px solid #EFEFF3;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:17px;font-weight:600"><span style="width:22px;height:22px;border-radius:11px;background:${RED};color:#fff;padding:4px;display:block">${CHECK}</span>${it}</div>`).join('')}
+    </div>`;
+  });
+  h += `<div class="card" id="talent" style="left:152px;top:704px;width:1616px;height:210px">
+    <div class="abs sec" style="left:36px;top:28px;font-size:14px;font-weight:700;letter-spacing:.1em">OUR TALENT</div>
+    ${TALENT.map(([n, l], i) => `<div class="abs" style="left:${36 + i * 262}px;top:56px"><div class="bebas tn" style="font-size:96px;line-height:1;color:${i === 5 ? RED : '#111114'}">00</div><div class="bebas" style="font-size:28px;letter-spacing:.04em;color:#6b6b75;margin-top:2px">${l}</div></div>`).join('')}
+  </div>`;
+  $('u4wrap').innerHTML = h;
+})();
+function seekUI4(t) {
+  const L = $('L_ui4'); if (!layerVis(L, t, S.ui4)) return;
+  const u = t - S.ui4[0];
+  const sv = [...document.querySelectorAll('#u4wrap .sv')];
+  sv.forEach((c, k) => {
+    c.querySelectorAll('.it').forEach((e, j) => { const a = 0.35 + k * 0.8 + j * 0.13, kk = easeOut(seg(u, a, a + 0.35)); e.style.opacity = kk; e.style.transform = `translateY(${(1 - kk) * 12}px)`; });
+  });
+  const tk = seg(u, 4.4, 5.5);
+  document.querySelectorAll('#talent .tn').forEach((e, i) => { const v = Math.round(TALENT[i][0] * easeOut(seg(u, 4.4 + i * 0.08, 5.4 + i * 0.08))); e.textContent = String(v).padStart(2, '0'); });
+  $('talent').style.opacity = easeOut(seg(u, 3.9, 4.5));
+  const cx = kf([[0, 560], [0.3, 560], [3.4, 1360], [3.7, 1360], [4.7, 960]])(u);
+  const cy = kf([[0, 420], [3.7, 420], [4.7, 545]])(u);
+  const s = kf([[0, 1.62], [3.7, 1.6], [4.7, 0.98], [6.8, 0.95, linear]])(u);
+  camSet($('C_ui4'), cx, cy, s);
+}
+
+/* ---------- PROOF ---------- */
+function seekProof(t) {
+  const L = $('L_proof'), o = layerVis(L, t, S.proof);
+  if (!o) { dc.style.display = 'none'; return; }
+  const u = t - S.proof[0];
+  dc.style.display = 'block'; dc.style.opacity = o; drawDots(u);
+  const v = Math.round(10000 * easeOut(seg(u, 0.6, 1.9)));
+  const num = $('proofNum'); num.textContent = v.toLocaleString('en-US'); num.style.right = '0.62em';
+  num.dataset.p = 1; num.textContent += ''; num.innerHTML = v.toLocaleString('en-US') + `<span style="position:absolute;left:100%;opacity:${easeOut(seg(u, 1.85, 2.1))}">+</span>`;
+  const line = $('proofLine'), lw = line.offsetWidth, lh = line.offsetHeight;
+  const s = kf([[0.2, 1], [1.3, 0.72 * 1920 / lw], [4.2, 0.72 * 1920 / lw * 1.06, linear]])(u);
+  line.style.transformOrigin = '50% 50%';
+  line.style.transform = `translate(${-lw / 2}px,${-lh / 2}px) scale(${s})`;
+  line.style.opacity = easeOut(seg(u, 0.1, 0.5));
+  $('proofHl').style.transform = `scaleX(${easeOut(seg(u, 1.9, 2.4))})`;
+}
+
+/* ---------- CLIENTS ---------- */
+const CLIENTS = ['MTN', 'Airtel', 'RDB', 'Equity', 'Bralirwa', 'Coca-Cola', 'Nestlé', 'Ecobank', 'UNICEF', 'CANAL+', 'TotalEnergies', 'Pepsi', 'Tecno', 'DStv', 'Irembo', 'Cimerwa'];
+const tileData = (() => {
+  const r = rng(42);
+  return CLIENTS.map((name, i) => {
+    const ang = (i / CLIENTS.length) * Math.PI * 2 + (r() - .5) * 0.25;
+    const z = 0.65 + r() * 0.8;
+    const rx = 700 + r() * 120, ry = 360 + r() * 70;
+    return { name, z, fx: 960 + Math.cos(ang) * rx, fy: 540 + Math.sin(ang) * ry, ang, delay: r() * 0.7 };
+  });
+})();
+const tileEls = tileData.map(d => { const e = document.createElement('div'); e.className = 'tile'; const w = Math.max(150, d.name.length * 15 + 70); e.style.width = w + 'px'; e.style.height = '96px'; e.style.fontSize = '24px'; e.textContent = d.name; e.dataset.w = w; $('tiles').appendChild(e); return e; });
+function seekClients(t) {
+  const L = $('L_clients'); if (!layerVis(L, t, S.clients)) return;
+  const u = t - S.clients[0];
+  tileData.forEach((d, i) => {
+    const e = tileEls[i], k = easeOut(seg(u, 0.15 + d.delay, 1.4 + d.delay));
+    const out = 1.9;
+    const drift = u * 14 * d.z;
+    const x = lerp(960 + Math.cos(d.ang) * 1500, d.fx, k) + Math.cos(d.ang) * drift;
+    const y = lerp(540 + Math.sin(d.ang) * 900, d.fy, k) + Math.sin(d.ang) * drift * 0.6;
+    const sc = d.z * 0.85;
+    e.style.transform = `translate(${x - e.dataset.w / 2}px,${y - 48}px) scale(${sc})`;
+    e.style.opacity = k;
+    e.style.filter = d.z > 1.28 ? `blur(${((d.z - 1.28) * 9).toFixed(1)}px)` : 'none';
+    e.style.zIndex = Math.round(d.z * 10);
+  });
+  const line = $('clientLine'), lw = line.offsetWidth, lh = line.offsetHeight;
+  const s = kf([[0.2, 1], [1.4, 1.95], [4.6, 2.06, linear]])(u);
+  line.style.transform = `translate(${-lw / 2}px,${-lh / 2}px) scale(${s})`;
+  line.style.opacity = easeOut(seg(u, 0.1, 0.5)); line.style.zIndex = 12;
+  $('clientHl').style.transform = `scaleX(${easeOut(seg(u, 1.5, 2.0))})`;
+}
+
+/* ---------- CLOSER ---------- */
+const ROT = ['events', 'conferences', 'campaigns', 'experiences'];
+const ROT_T = [0, 1.25, 2.0, 2.75];
+const rotEls = ROT.map(w => { const e = document.createElement('span'); e.style.cssText = 'position:absolute;left:0;top:0;white-space:nowrap'; e.textContent = w; $('rotBox').appendChild(e); return e; });
+function seekCloser(t) {
+  const L = $('L_closer'); if (!layerVis(L, t, S.closer)) return;
+  const u = t - S.closer[0];
+  let cur = 0; ROT_T.forEach((rt, i) => { if (u >= rt) cur = i; });
+  const ws = rotEls.map(e => e.offsetWidth);
+  const tr = cur > 0 ? ease(seg(u, ROT_T[cur], ROT_T[cur] + 0.4)) : 1;
+  const w = cur > 0 ? lerp(ws[cur - 1], ws[cur], tr) : ws[0];
+  $('rotBox').style.width = w + 'px';
+  rotEls.forEach((e, i) => {
+    let y = 120, o = 0;
+    if (i === cur) { y = (1 - tr) * 100; o = tr; }
+    else if (i === cur - 1) { y = -tr * 100; o = 1 - tr; }
+    e.style.transform = `translateY(${y}%)`; e.style.opacity = o;
+  });
+  const line = $('closeLine'), lw = line.offsetWidth, lh = line.offsetHeight;
+  const s = kf([[0.15, 1.6], [1.0, 2.35], [4.6, 2.48, linear]])(u);
+  line.style.transform = `translate(${-lw / 2}px,${-lh / 2}px) scale(${s})`;
+  line.style.opacity = easeOut(seg(u, 0.15, 0.6));
+}
+
+/* ---------- BRAND / END ---------- */
+function seekBrand(t) {
+  const L = $('L_brand');
+  const inB = t >= S.brand[0] && t < S.brand[1], inE = t >= S.end[0];
+  // gradient visibility
+  let gO = 0, clip = null;
+  if (t >= 2.0 && t < 6.9) { const w = ease(seg(t, 2.0, 2.9)); clip = w; gO = 1 - seg(t, 6.45, 6.85); }
+  if (t >= S.closer[0] - 0.4) gO = Math.max(gO, seg(t, S.closer[0] - 0.4, S.closer[0] + 0.1));
+  if (gO > 0) {
+    gc.style.display = 'block'; gc.style.opacity = gO; drawGrad(t);
+    if (clip !== null && clip < 1) { const x = clip * 2600; gc.style.clipPath = `polygon(0 0, ${x}px 0, ${x - 600}px 1080px, 0 1080px)`; } else gc.style.clipPath = 'none';
+  } else gc.style.display = 'none';
+  if (!inB && !inE) { L.style.display = 'none'; return; }
+  L.style.display = 'block';
+  const u = inB ? t - S.brand[0] : t - S.end[0];
+  const outK = inB ? 1 - seg(t, 6.3, 6.75) : 1;
+  L.style.opacity = outK; L.style.filter = outK < 1 ? `blur(${(1 - outK) * 6}px)` : 'none';
+  const a0 = inB ? 0.6 : 0.2;
+  const k = easeOut(seg(u, a0, a0 + 0.9));
+  const wm = $('wm'); const sc = (inB ? 1 : 1.05) * (0.94 + 0.06 * k) * (1 + 0.012 * u);
+  wm.style.transform = `translate(-50%,-50%) scale(${sc})`; wm.style.opacity = k;
+  $('wmTop').style.letterSpacing = lerp(0.14, 0.04, k) + 'em';
+  const lk = easeOut(seg(u, a0 + 0.5, a0 + 1.2));
+  $('wmL').style.transform = `scaleX(${lk})`; $('wmR').style.transform = `scaleX(${lk})`;
+  const sub = $('wmSub'), url = $('wmUrl');
+  const sk = easeOut(seg(u, a0 + 1.0, a0 + 1.6));
+  sub.style.display = inB ? 'block' : 'none'; url.style.display = inE ? 'block' : 'none';
+  const el = inB ? sub : url;
+  el.style.opacity = sk; el.style.transform = `translate(-50%, ${(1 - sk) * 10}px)`;
+  if (inE) wm.style.top = '500px'; else wm.style.top = '520px';
+  if (inE) { const fo = 1 - seg(t, 65.4, 66.0); L.style.opacity = fo; }
+}
+function seekIntro(t) {
+  const L = $('L_intro'); const o = layerVis(L, t, S.intro, 0.6, 0.45); if (!o) return;
+  const w = $('introWord'); w.style.transform = `translate(-50%,-50%) scale(${1 + t * 0.03})`;
+}
+
+/* ---------- master seek ---------- */
+window.seek = function (t) {
+  t = clamp(t, 0, VIDEO.duration - 1e-6);
+  seekIntro(t); seekBrand(t);
+  seekTitle('t1', t); seekUI1(t); seekTitle('t2', t); seekUI2(t); seekTitle('t3', t); seekUI3(t);
+  seekTitle('t4', t); seekUI4(t); seekProof(t); seekClients(t); seekCloser(t);
+};
+
+/* ================= AUDIO ================= */
+window.buildAudio = async function (ctx) {
+  const SR = ctx.sampleRate, D = VIDEO.duration;
+  const master = ctx.createGain(); master.gain.value = 0.8; master.connect(ctx.destination);
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3; comp.connect(master);
+  const mus = ctx.createGain(); mus.gain.value = 1; mus.connect(comp);
+  const sfx = ctx.createGain(); sfx.gain.value = 0.9; sfx.connect(comp);
+  // simple reverb
+  const rvLen = SR * 2.2, rv = ctx.createBuffer(2, rvLen, SR), rr = rng(99);
+  for (let c = 0; c < 2; c++) { const d = rv.getChannelData(c); for (let i = 0; i < rvLen; i++) d[i] = (rr() * 2 - 1) * Math.pow(1 - i / rvLen, 3); }
+  const conv = ctx.createConvolver(); conv.buffer = rv; const rvG = ctx.createGain(); rvG.gain.value = 0.28; conv.connect(rvG); rvG.connect(comp);
+  const noiseBuf = ctx.createBuffer(1, SR * 2, SR); { const d = noiseBuf.getChannelData(0), r = rng(5); for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1; }
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const BPM = 104, BEAT = 60 / BPM, BAR = BEAT * 4;
+  // C  G/B  Am  F   (in MIDI)
+  const CH = [[48, [60, 64, 67, 72]], [47, [59, 62, 67, 71]], [45, [57, 60, 64, 69]], [41, [57, 60, 65, 69]]];
+  const env = (g, t0, a, peak, dec, sus = 0.0001) => { g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + a); g.gain.exponentialRampToValueAtTime(Math.max(sus, 0.0001), t0 + a + dec); };
+  function pluck(t0, m, v = 0.06, dec = 0.5, dest = mus) {
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    o.type = 'triangle'; o.frequency.value = mtof(m); o2.type = 'sine'; o2.frequency.value = mtof(m + 12);
+    f.type = 'lowpass'; f.frequency.setValueAtTime(4200, t0); f.frequency.exponentialRampToValueAtTime(900, t0 + dec);
+    const g2 = ctx.createGain(); g2.gain.value = 0.25;
+    o.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(dest); g.connect(conv);
+    env(g, t0, 0.006, v, dec); o.start(t0); o2.start(t0); o.stop(t0 + dec + 0.1); o2.stop(t0 + dec + 0.1);
+  }
+  function pad(t0, dur, notes, v = 0.018) {
+    notes.forEach((m, i) => {
+      [-6, 6].forEach(dt => {
+        const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+        o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = dt;
+        f.type = 'lowpass'; f.frequency.value = 1100; f.Q.value = 0.3;
+        o.connect(f); f.connect(g); g.connect(mus); g.connect(conv);
+        g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(v, t0 + 0.6); g.gain.setValueAtTime(v, t0 + dur - 0.3); g.gain.linearRampToValueAtTime(0.0001, t0 + dur + 0.4);
+        o.start(t0); o.stop(t0 + dur + 0.5);
+      });
+    });
+  }
+  function bass(t0, dur, m, v = 0.11) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = mtof(m - 12 + 12); o.connect(g); g.connect(mus); g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(v, t0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.start(t0); o.stop(t0 + dur + .05); }
+  function kick(t0, v = 0.42) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(130, t0); o.frequency.exponentialRampToValueAtTime(42, t0 + 0.16); o.connect(g); g.connect(mus); env(g, t0, 0.004, v, 0.32); o.start(t0); o.stop(t0 + 0.4); }
+  function noise(t0, dur, type, freq, v, dest = mus, q = 0.7) { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; f.Q.value = q; s.connect(f); f.connect(g); g.connect(dest); env(g, t0, 0.003, v, dur); s.start(t0, (t0 * 0.37) % 1.5); s.stop(t0 + dur + 0.05); return { f, g }; }
+  const musicEnd = 62.2;
+  // pad + bass + plucks
+  for (let b = 0, t0 = 0; t0 < musicEnd; b++, t0 = b * BAR) {
+    const [root, ch] = CH[b % 4];
+    pad(t0, BAR, ch.slice(0, 3), t0 < 2 ? 0.012 : 0.016);
+    if (t0 >= 2.0) {
+      const pat = [0, 2, 1, 3, 2, 1, 3, 2];
+      pat.forEach((p, i) => { const tt = t0 + i * BEAT / 2; if (tt < musicEnd - 0.05) pluck(tt, ch[p] + 12, i % 2 ? 0.035 : 0.05, 0.42); });
+    }
+    if (t0 >= 6.4 - 0.01 || t0 + BAR > 6.4) { bass(Math.max(t0, 0), BEAT * 1.8, root); bass(t0 + BEAT * 2, BEAT * 1.8, root); }
+    if (t0 >= 58.0 - BAR) { [0, 1, 2, 3, 2, 1, 2, 3].forEach((p, i) => { const tt = t0 + i * BEAT / 2 + BEAT / 4; if (tt > 57.9 && tt < musicEnd) pluck(tt, ch[p] + 24, 0.022, 0.3); }); }
+  }
+  // drums
+  for (let k = 0; ; k++) {
+    const tb = k * BEAT; if (tb >= musicEnd - 0.05) break;
+    const inDrums = tb >= 6.4 && !(tb > 56.6 && tb < 58.0);
+    if (!inDrums) continue;
+    const bi = k % 4;
+    if (bi === 0 || bi === 2) kick(tb);
+    noise(tb + BEAT / 2, 0.05, 'highpass', 7500, 0.03);
+    if (tb >= 28.6 && (bi === 1 || bi === 3)) noise(tb, 0.16, 'bandpass', 1800, 0.06, mus, 0.9);
+  }
+  // riser into closer
+  { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(400, 56.6); f.frequency.exponentialRampToValueAtTime(5000, 58.0); s.connect(f); f.connect(g); g.connect(mus); g.gain.setValueAtTime(0.0001, 56.6); g.gain.exponentialRampToValueAtTime(0.08, 57.95); g.gain.linearRampToValueAtTime(0.0001, 58.1); s.start(56.6); s.stop(58.2); }
+  // final chord ring out
+  pad(musicEnd, 3.2, [60, 64, 67, 72], 0.016); bass(musicEnd, 3.5, 48, 0.1);
+  [72, 76, 79, 84].forEach((m, i) => pluck(musicEnd + 0.15 + i * 0.07, m, 0.04, 2.2));
+  // ---- SFX ----
+  const whoosh = (t0, v = 0.05) => { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noiseBuf; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(300, t0); f.frequency.exponentialRampToValueAtTime(2400, t0 + 0.45); f.frequency.exponentialRampToValueAtTime(600, t0 + 0.9); s.connect(f); f.connect(g); g.connect(sfx); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.95); s.start(t0, 0.3); s.stop(t0 + 1); };
+  const click = (t0, v = 0.12) => { noise(t0, 0.03, 'bandpass', 3200, v, sfx, 1.5); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 1800; o.connect(g); g.connect(sfx); env(g, t0, 0.002, v * 0.4, 0.04); o.start(t0); o.stop(t0 + 0.06); };
+  const tick = (t0, m = 84, v = 0.05) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = mtof(m); o.connect(g); g.connect(sfx); g.connect(conv); env(g, t0, 0.003, v, 0.22); o.start(t0); o.stop(t0 + 0.3); };
+  [2.0, S.t1[0] + 0.3, S.t2[0] + 0.3, S.t3[0] + 0.3, S.t4[0] + 0.3, S.proof[0] + 0.2, S.clients[0] + 0.2].forEach(x => whoosh(x));
+  [S.ui1[0] + 5.5, S.ui2[0] + 6.0, S.ui3[0] + 6.0, S.ui4[0] + 3.7].forEach(x => whoosh(x, 0.035));
+  // typing
+  const a1 = S.ui1[0];
+  const kr = rng(11);
+  for (let i = 0; i < U1TEXT.length; i++) { if (U1TEXT[i] === ' ') continue; noise(a1 + U1.typeA + i / U1.cps + 0.01, 0.018, 'bandpass', 2600 + kr() * 1600, 0.05 + kr() * 0.02, sfx, 2); }
+  U1.clicks.forEach(c => { click(a1 + c); tick(a1 + c + 0.02, 88, 0.025); });
+  click(a1 + U1.btn, 0.14); tick(a1 + U1.done, 91, 0.06); tick(a1 + U1.done + 0.08, 96, 0.04);
+  // steps
+  const a2 = S.ui2[0]; const scale = [79, 81, 83, 84, 86, 88, 89, 91];
+  for (let i = 0; i < 8; i++) tick(a2 + U2.first + i * U2.gap + U2.run, scale[i], 0.045);
+  // table
+  const a3 = S.ui3[0];
+  for (let i = 0; i < 5; i++) { noise(a3 + U3.row0 + i * U3.rowGap, 0.04, 'bandpass', 1400, 0.04, sfx, 1.5); tick(a3 + U3.row0 + i * U3.rowGap + U3.resolve, 84 + i * 2, 0.035); }
+  click(a3 + U3.click); whoosh(a3 + U3.click, 0.02);
+  // services + talent
+  const a4 = S.ui4[0];
+  for (let k = 0; k < 4; k++) for (let j = 0; j < 4; j++) noise(a4 + 0.35 + k * 0.8 + j * 0.13, 0.03, 'bandpass', 2000 + j * 300, 0.025, sfx, 1.5);
+  for (let i = 0; i < 6; i++) tick(a4 + 5.4 + i * 0.08, 84 + i * 2, 0.03);
+  // proof shimmer
+  for (let i = 0; i < 14; i++) tick(S.proof[0] + 0.6 + i * 0.09, 91 + (i % 3) * 2, 0.012);
+  tick(S.proof[0] + 1.9, 96, 0.05);
+  // closer word rotations
+  ROT_T.slice(1).forEach(x => click(S.closer[0] + x, 0.06));
+  // end chime
+  [84, 88, 91, 96].forEach((m, i) => tick(S.end[0] + 0.3 + i * 0.09, m, 0.05));
+};
+
+/* ================= PREVIEW ================= */
+const stage = $('stage');
+if (RENDER) { $('ui').style.display = 'none'; }
+else {
+  const fit = () => { const s = Math.min(innerWidth / 1920, (innerHeight - 52) / 1080); stage.style.transform = `scale(${s})`; stage.style.left = ((innerWidth - 1920 * s) / 2) + 'px'; stage.style.top = ((innerHeight - 52 - 1080 * s) / 2) + 'px'; };
+  addEventListener('resize', fit); fit();
+  let buf, ac, src, startAt = 0, offset = 0, playing = false;
+  async function play() {
+    ac ??= new AudioContext();
+    if (!buf) { $('pp').textContent = '…'; const off = new OfflineAudioContext(2, Math.ceil(48000 * VIDEO.duration), 48000); await buildAudio(off); buf = await off.startRendering(); }
+    src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination);
+    src.start(0, offset % VIDEO.duration); startAt = ac.currentTime; playing = true; $('pp').textContent = 'Pause';
+  }
+  function pause() { if (!playing) return; offset += ac.currentTime - startAt; src.stop(); playing = false; $('pp').textContent = 'Play'; }
+  const now = () => playing ? (offset + ac.currentTime - startAt) % VIDEO.duration : offset;
+  $('pp').onclick = () => playing ? pause() : play();
+  $('scrub').oninput = e => { const was = playing; if (was) pause(); offset = e.target.value / 1000 * VIDEO.duration; if (was) play(); };
+  (function loop() { const t = now(); seek(t); $('tc').textContent = t.toFixed(2); if (playing) $('scrub').value = t / VIDEO.duration * 1000; requestAnimationFrame(loop); })();
+}
+document.fonts.ready.then(() => seek(0));
+seek(0);
+</script>
+</body>
+</html>

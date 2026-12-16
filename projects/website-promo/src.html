@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SENSITIVE GROUP — Brand Promo</title>
+<style>
+@font-face{font-family:'Anton';src:url(data:font/woff2;base64,__ANTON__) format('woff2');font-display:block}
+@font-face{font-family:'Jakarta';src:url(data:font/woff2;base64,__JAK__) format('woff2');font-weight:300 800;font-display:block}
+:root{--deep:#002a20;--d2:#003c30;--mid:#0c7860;--teal:#00C4B4;--mint:#1DE0B4;--lime:#E3FF2A}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#000;overflow:hidden;width:100%;height:100%}
+#imgs{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;font-family:Jakarta,sans-serif;color:#fff;background:#000}
+#stage canvas{position:absolute;left:0;top:0}
+.sc{position:absolute;inset:0;display:none;overflow:hidden}
+.ab{position:absolute}
+.A{font-family:Anton;line-height:.95;letter-spacing:.005em;text-transform:uppercase;white-space:nowrap}
+.grad{background:linear-gradient(135deg,#1bb796 0%,#0b7a62 38%,#033f32 72%,#011f18 100%)}
+.ghost{color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.38)}
+.tile{position:absolute;border-radius:26px;overflow:hidden;background:#0b5a4a}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tint::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,196,180,.35),rgba(0,60,48,.55));mix-blend-mode:multiply}
+.pill{position:absolute;border-radius:18px;background:#023a2e;padding:16px 26px}
+.mint{color:var(--mint)}.lime{color:var(--lime)}
+.kick{font-weight:800;font-size:24px;letter-spacing:.42em;color:var(--mint)}
+#flash{position:absolute;inset:0;background:#d9fff5;opacity:0;mix-blend-mode:screen;pointer-events:none;z-index:40}
+#fade{position:absolute;inset:0;background:#000;pointer-events:none;z-index:41}
+.wp{position:absolute;border-radius:60px;z-index:30}
+/* lockups */
+.lock{position:absolute;text-align:center;font-weight:800;letter-spacing:.2em;white-space:nowrap}
+#ui{position:fixed;left:0;right:0;bottom:0;height:52px;background:#16161a;display:none;align-items:center;gap:12px;padding:0 16px;font:13px system-ui;color:#ccc;z-index:99}
+#ui button{background:#00C4B4;color:#002a20;border:0;border-radius:6px;padding:7px 16px;font-weight:700}#ui input{flex:1}
+</style></head><body>
+<div id="imgs">__IMGS__</div>
+<div id="stage">
+
+<!-- A: 3D logo intro overlay -->
+<div class="sc" id="A" style="background:transparent;z-index:5">
+  <div class="lock" id="aWord" style="left:0;right:0;top:790px;font-size:78px;letter-spacing:.16em">SENSITIVE</div>
+  <div class="lock" id="aGroup" style="left:0;right:0;top:880px;font-size:46px;letter-spacing:.62em;font-weight:500;color:#bff5ea;padding-left:.62em">GROUP</div>
+</div>
+
+<!-- B: we don't follow moments / we build them -->
+<div class="sc grad" id="B" style="z-index:6">
+  <div class="A ab" id="b1" style="left:0;right:0;top:300px;text-align:center;font-size:130px">WE DON'T FOLLOW</div>
+  <div class="A ab" id="b2" style="left:0;right:0;top:430px;text-align:center;font-size:300px">MOMENTS</div>
+  <div class="tile tint" id="bCard" style="left:150px;top:150px;width:1620px;height:780px"><img src="assets/p_fpr.jpg" style="object-position:50% 30%"></div>
+  <div class="A ab ghost" id="bE1" style="left:0;right:0;text-align:center;font-size:190px;top:345px">WE BUILD THEM</div>
+  <div class="A ab ghost" id="bE3" style="left:0;right:0;text-align:center;font-size:190px;top:345px">WE BUILD THEM</div>
+  <div class="A ab" id="bE2" style="left:0;right:0;text-align:center;font-size:190px;top:345px">WE BUILD THEM</div>
+</div>
+
+<!-- C: 2015 -> 2026 / over 10 years -->
+<div class="sc grad" id="C" style="z-index:7">
+  <div id="cTiles"></div>
+  <div class="ab" id="cCard" style="left:360px;top:250px;width:1200px;height:580px;border-radius:40px;overflow:hidden;background:linear-gradient(115deg,#e8ff1f 0%,#7ae35a 22%,#22c99a 48%,#0a7a63 78%,#02382d 100%)">
+    <div class="ab" style="right:-260px;top:-420px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle at 30% 70%,rgba(0,0,0,.0),rgba(0,0,0,.35) 60%,rgba(0,0,0,.6))"></div>
+    <div class="A ab" id="cYear" style="left:0;right:0;top:95px;text-align:center;font-size:360px;text-shadow:6px 6px 0 rgba(0,50,40,.35)">2015</div>
+  </div>
+  <div class="ab kick" id="cKick" style="left:0;right:0;top:845px;z-index:2;text-shadow:0 2px 12px rgba(0,0,0,.6);text-align:center">SHAPING CULTURE SINCE 2015</div>
+  <div class="ab" id="cBar" style="left:0;top:110px;width:1920px;height:300px;background:#052f26">
+    <div class="A ab" style="left:140px;top:55px;font-size:200px">OVER <span class="mint">10</span> YEARS</div>
+  </div>
+  <div id="cStrip"></div>
+</div>
+
+<!-- D: 3D wall overlay (456+ projects) -->
+<div class="sc" id="D" style="z-index:5">
+  <div class="ab" id="dCard" style="left:610px;top:300px;width:700px;height:470px;border-radius:40px;background:linear-gradient(135deg,#1de0b4,#00a894 55%,#00715f);box-shadow:0 40px 90px rgba(0,0,0,.45)">
+    <div class="A ab" id="dNum" style="left:0;right:0;top:40px;text-align:center;font-size:250px">0</div>
+    <div class="A ab" style="left:0;right:0;top:300px;text-align:center;font-size:120px;color:#00261d">PROJECTS</div>
+  </div>
+  <div class="ab kick" id="dKick" style="left:0;right:0;top:830px;text-align:center;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6)">ACROSS EAST &amp; WEST AFRICA</div>
+</div>
+
+<!-- E: services -->
+<div class="sc" id="E" style="z-index:8;background:linear-gradient(120deg,#011f18 0%,#03392d 45%,#0b6f59 100%)">
+  <div class="ab kick" style="left:130px;top:220px">WHAT WE DO</div>
+  <div class="A ab" style="left:126px;top:270px;font-size:150px">OUR<br>SERVICES</div>
+  <div class="ab" id="eDescWrap" style="left:132px;top:620px;width:560px;height:200px"></div>
+  <div class="ab" style="left:132px;top:600px;width:90px;height:6px;background:var(--mint)"></div>
+  <div class="ab" id="eList" style="left:800px;top:0;width:1100px"></div>
+  <div class="ab" style="left:770px;top:0;width:1150px;height:1080px;background:linear-gradient(180deg,#011f18 0%,rgba(1,31,24,0) 26%,rgba(1,31,24,0) 74%,#06473a 100%);pointer-events:none"></div>
+</div>
+
+<!-- F: 3D carousel overlay -->
+<div class="sc" id="F" style="z-index:5">
+  <div class="ab kick" id="fKick" style="left:120px;top:96px">PAST PROJECTS</div>
+  <div class="A ab" id="fHead" style="left:116px;top:136px;font-size:96px">OUR WORK</div>
+  <div class="ab" id="fLabel" style="left:120px;top:842px">
+    <div class="ab A" id="fNum" style="left:0;top:0;font-size:46px;color:var(--mint)">01 / 12</div>
+    <div class="ab A" id="fName" style="left:0;top:58px;font-size:110px">AFRICAN CAUCUS</div>
+  </div>
+</div>
+
+<!-- G: process -->
+<div class="sc grad" id="G" style="z-index:9">
+  <div class="ab kick" id="gKick" style="left:0;right:0;top:120px;text-align:center">FROM CONCEPT TO EXECUTION</div>
+  <div class="tile" id="g0" style="left:150px;top:200px;width:520px;height:700px"><img src="assets/p_braliwa.jpg" style="object-position:0% 50%"><div class="pill A" style="left:24px;bottom:24px;font-size:58px">FLOOR PLAN<br>DESIGN</div></div>
+  <div class="tile" id="g1" style="left:700px;top:200px;width:520px;height:700px"><img src="assets/p_cemac_project.jpg" style="object-position:100% 50%"><div class="pill A" style="left:24px;bottom:24px;font-size:58px">SETUP<br>STRUCTURE</div></div>
+  <div class="tile" id="g2" style="left:1250px;top:200px;width:520px;height:700px"><img src="assets/p_mtn_legacy.jpg" style="object-position:0% 50%"><div class="pill A" style="left:24px;bottom:24px;font-size:58px">PRECISION<br>EXECUTION</div></div>
+</div>
+
+<!-- H: awards overlay -->
+<div class="sc" id="H" style="z-index:5">
+  <div class="ab kick" id="hKick" style="left:0;right:0;top:86px;text-align:center">AWARDS &amp; RECOGNITION</div>
+  <div class="A ab" id="hHead" style="left:0;right:0;top:126px;text-align:center;font-size:104px">RECOGNISED FOR <span class="mint">EXCELLENCE</span></div>
+  <div id="hCaps"></div>
+</div>
+
+<!-- I: clients + testimonial -->
+<div class="sc" id="I" style="z-index:10;background:linear-gradient(160deg,#ffffff 0%,#e9fbf6 45%,#9fe8d6 100%)">
+  <div class="A ab" id="iHead" style="left:0;right:0;top:70px;text-align:center;font-size:110px;color:#003c30">TRUSTED BY <span style="color:#00a894">LEADING BRANDS</span></div>
+  <div id="iRows"></div>
+  <div class="ab" id="iQuote" style="left:260px;top:770px;width:1400px;height:210px;border-radius:34px;background:#003c30;box-shadow:0 30px 70px rgba(0,60,48,.35)">
+    <div class="A ab" style="left:44px;top:-30px;font-size:170px;color:var(--mint);line-height:1">“</div>
+    <div class="ab" style="left:150px;top:44px;right:60px;font-size:36px;font-weight:600;line-height:1.35">Reliable, creative, and professional, we highly recommend Sensitive Group.</div>
+    <div class="ab A" style="left:150px;top:146px;font-size:32px;color:var(--mint);letter-spacing:.06em">— TOUR DU RWANDA</div>
+  </div>
+</div>
+
+<!-- J: end lockup overlay -->
+<div class="sc" id="J" style="z-index:5">
+  <div class="ab" id="jSep" style="left:958px;top:410px;width:4px;height:0;background:var(--mint)"></div>
+  <svg class="ab" id="jSun" width="260" height="260" viewBox="-130 -130 260 260" style="left:1080px;top:350px"></svg>
+  <div class="A ab" id="j1" style="left:1010px;top:360px;font-size:250px;color:var(--mint);line-height:.95">1</div>
+  <div class="A ab" id="jY" style="left:1350px;top:380px;font-size:92px;line-height:.92"><span class="mint">YEARS</span><br>OF IMPACT.</div>
+  <div class="ab" id="jS" style="left:1354px;top:566px;font-size:24px;font-weight:600;color:var(--mint)">Shaping Culture Since 2015</div>
+  <div class="ab" id="jMis" style="left:0;right:0;top:800px;text-align:center;font-size:30px;font-weight:500;color:rgba(255,255,255,.8)">Creating impactful &amp; memorable experiences through creativity &amp; innovation.</div>
+  <div class="ab" id="jUrl" style="left:0;right:0;top:880px;text-align:center;font-size:40px;font-weight:700;letter-spacing:.04em">sensitive.co.rw</div>
+  <div class="ab" id="jCon" style="left:0;right:0;top:944px;text-align:center;font-size:24px;font-weight:600;letter-spacing:.12em;color:var(--mint)">INFO@SENSITIVE.CO.RW &nbsp;·&nbsp; 0788 314 385 &nbsp;·&nbsp; KIGALI, RWANDA</div>
+</div>
+
+<div class="wp" id="w1" style="background:#1de0b4"></div>
+<div class="wp" id="w2" style="background:#003c30"></div>
+<div id="flash"></div><div id="fade"></div>
+</div>
+<div id="ui"><button id="pp">Play</button><input id="scrub" type="range" min="0" max="1000" value="0"></div>
+<audio id="music" src="data:audio/mpeg;base64,__MUSIC__" preload="auto"></audio>
+
+<script type="module">
+await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+__THREE__
+{
+const SHAPES = __SHAPES__;
+const W = 1920, H = 1080, D = 45;
+window.VIDEO = { w: W, h: H, duration: D };
+const RENDER = location.search.includes('render');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const eo = x => (x = clamp(x), 1 - Math.pow(1 - x, 3));
+const eo4 = x => (x = clamp(x), 1 - Math.pow(1 - x, 4));
+const eo5 = x => (x = clamp(x), 1 - Math.pow(1 - x, 5));
+const ei = x => (x = clamp(x), x * x * x);
+const back = (x, c = 1.6) => { x = clamp(x); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const rng = s => () => (s = (s + 0x6D2B79F5) | 0, s = Math.imul(s ^ (s >>> 15), 1 | s), s ^= s + Math.imul(s ^ (s >>> 7), 61 | s), ((s ^ (s >>> 14)) >>> 0) / 4294967296);
+const $ = id => document.getElementById(id);
+const PI = Math.PI;
+
+/* timeline (s) — cuts sit on the 120 BPM grid of the music */
+const TL = { A: [0, 4.05], B: [4.0, 8.05], C: [8.0, 12.05], D: [12.0, 16.55], E: [16.5, 20.55], F: [20.5, 27.55], G: [27.5, 30.05], H: [30.0, 33.55], I: [33.5, 37.05], J: [37.0, 45] };
+const WIPES = [3.75, 7.75, 11.75, 16.25, 20.25, 27.25, 29.75, 33.25, 36.75];
+
+/* ================= three.js ================= */
+const renderer = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.toneMapping = ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; renderer.outputColorSpace = SRGBColorSpace;
+$('stage').insertBefore(renderer.domElement, $('stage').firstChild);
+function gradTex(stops, radial) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 288; const g = c.getContext('2d');
+  const gr = radial ? g.createRadialGradient(256, 130, 10, 256, 144, 330) : g.createLinearGradient(0, 0, 512, 288);
+  stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, 512, 288);
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t;
+}
+const BG_GREEN = gradTex([[0, '#17a98a'], [.4, '#0a6a55'], [.75, '#03382c'], [1, '#011812']]);
+const BG_DEEP = gradTex([[0, '#0c5f4e'], [.5, '#02261d'], [1, '#000806']], true);
+const BG_BLACK = gradTex([[0, '#06261f'], [.55, '#010907'], [1, '#000']], true);
+let ENV;
+{ const env = new Scene(); env.add(new Mesh(new BoxGeometry(30, 30, 30), new MeshBasicMaterial({ color: 0x07110e, side: BackSide })));
+  const panel = (w, h, col, x, y, z, ry = 0, rx = 0) => { const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: col, side: DoubleSide })); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); env.add(m); };
+  panel(14, 3, 0xffffff, 0, 12, 0, 0, PI / 2); panel(3, 16, 0xffffff, -13, 0, 4, PI / 2); panel(2, 16, 0x1de0b4, 13, 0, 2, -PI / 2);
+  panel(16, 2, 0x00c4b4, 0, -6, -13); panel(4, 10, 0xe9fff9, 6, 2, 13, PI);
+  ENV = new PMREMGenerator(renderer).fromScene(env, 0.02).texture; }
+function lights(s) {
+  s.add(new HemisphereLight(0xffffff, 0x022a20, .5));
+  const k = new DirectionalLight(0xffffff, 1.6); k.position.set(4, 6, 9); s.add(k);
+  const r1 = new PointLight(0x1de0b4, 80, 40, 2); r1.position.set(-6, 3, -3.5); s.add(r1);
+  const r2 = new PointLight(0x00c4b4, 60, 40, 2); r2.position.set(6, -3, -3); s.add(r2);
+  const sw = new DirectionalLight(0xffffff, 0); s.add(sw); s.add(sw.target); return sw;
+}
+function radialTex(stops) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
+const GLOW = radialTex([[0, 'rgba(60,255,210,1)'], [.35, 'rgba(0,196,180,.45)'], [1, 'rgba(0,80,60,0)']]);
+const DOT = radialTex([[0, 'rgba(220,255,245,1)'], [.3, 'rgba(60,240,200,.8)'], [1, 'rgba(0,200,160,0)']]);
+const faceMat = new MeshPhysicalMaterial({ color: 0xffffff, roughness: .2, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: .9 });
+const sideMat = new MeshPhysicalMaterial({ color: 0x00b5a6, roughness: .25, metalness: .85, clearcoat: .7, clearcoatRoughness: .15, envMapIntensity: 1.4 });
+
+/* traced S-mark → extruded mesh */
+function inside(p, l) { let c = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) { const [xi, yi] = l[i], [xj, yj] = l[j]; if (((yi > p[1]) !== (yj > p[1])) && (p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi)) c = !c; } return c; }
+function markMesh() {
+  const M = SHAPES.mark, s = 4.2 / M.w; const sh = new Shape(M.loops[0].map(([x, y]) => new Vector2((x - M.w / 2) * s, -(y - M.h / 2) * s)));
+  const geo = new ExtrudeGeometry(sh, { depth: .62, bevelEnabled: true, bevelThickness: .1, bevelSize: .065, bevelSegments: 8, curveSegments: 4 }); geo.translate(0, 0, -.31); geo.computeVertexNormals();
+  const g = new Group(), p = new Group(); p.add(new Mesh(geo, [faceMat, sideMat])); g.add(p); g.userData.pivot = p; return g;
+}
+const texC = {};
+function keyed(img) { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) { const mn = Math.min(p[i], p[i + 1], p[i + 2]), mx = Math.max(p[i], p[i + 1], p[i + 2]); if (mx - mn < 18 && mn > 228) p[i + 3] = Math.min(p[i + 3], Math.max(0, (250 - mn) * 12)); } g.putImageData(d, 0, 0); return c; }
+function tex(id) { if (texC[id]) return texC[id]; const t = new Texture(id.startsWith('a_') ? keyed($(id)) : $(id)); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return (texC[id] = t); }
+const CARD_SIDE = new MeshStandardMaterial({ color: 0x0b6e5c, roughness: .35, metalness: .6, envMapIntensity: 1 });
+function card(id, w, h, depth = .1, r = .16) {
+  const s = new Shape(), x0 = -w / 2, y0 = -h / 2;
+  s.moveTo(x0 + r, y0); s.lineTo(x0 + w - r, y0); s.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + r); s.lineTo(x0 + w, y0 + h - r); s.quadraticCurveTo(x0 + w, y0 + h, x0 + w - r, y0 + h);
+  s.lineTo(x0 + r, y0 + h); s.quadraticCurveTo(x0, y0 + h, x0, y0 + h - r); s.lineTo(x0, y0 + r); s.quadraticCurveTo(x0, y0, x0 + r, y0);
+  const geo = new ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: .025, bevelSize: .025, bevelSegments: 3, curveSegments: 6 }); geo.translate(0, 0, -depth / 2);
+  const pos = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) - x0) / w, (pos.getY(i) - y0) / h); geo.computeVertexNormals();
+  const g = new Group(); g.add(new Mesh(geo, [new MeshStandardMaterial({ map: tex(id), roughness: .5, envMapIntensity: .3 }), CARD_SIDE])); return g;
+}
+function embers(s, n, seed, spread) { const r = rng(seed); return Array.from({ length: n }, () => { const sp = new Sprite(new SpriteMaterial({ map: DOT, blending: AdditiveBlending, depthWrite: false, transparent: true })); s.add(sp); return { sp, x: (r() - .5) * spread[0], y: (r() - .5) * spread[1], z: -spread[2] * r(), v: .2 + r() * .6, ph: r() * 6.28, sz: .04 + r() * .1, a: .3 + r() * .6 }; }); }
+function runEmbers(E, t, c, h = 16) { E.forEach(e => { const y = ((e.y + e.v * t + h / 2) % h + h) % h - h / 2; e.sp.position.set(c.x + e.x + Math.sin(t * .8 + e.ph) * .4, c.y + y, c.z + e.z); e.sp.scale.setScalar(e.sz); e.sp.material.opacity = e.a * (.6 + .4 * Math.sin(t * 5 + e.ph * 3)); }); }
+
+/* --- scene: logo (intro + end) --- */
+const sLogo = new Scene(); sLogo.environment = ENV; const swLogo = lights(sLogo);
+const cLogo = new PerspectiveCamera(32, W / H, .1, 200);
+const mark = markMesh(); sLogo.add(mark);
+const glow = new Sprite(new SpriteMaterial({ map: GLOW, blending: AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); sLogo.add(glow);
+const rings = [0, 1].map(() => { const r = new Mesh(new RingGeometry(.97, 1, 128), new MeshBasicMaterial({ color: 0x1de0b4, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, side: DoubleSide })); sLogo.add(r); return r; });
+const EL = embers(sLogo, 110, 3, [26, 16, 10]);
+
+/* --- scene: project wall --- */
+const PIMG = ['p_central_african_republic_1', 'p_bank_of_kigali', 'p_braliwa', 'p_equity_1', 'p_mtn_legacy', 'p_fpr', 'p_techno_1', 'p_rssb_1', 'p_tour_du_rwanda', 'p_visit_rwanda', 'p_cemac_project', 'p_bk_retreat_project', 'p_118'];
+const sWall = new Scene(); sWall.environment = ENV; sWall.background = BG_DEEP; lights(sWall);
+const cWall = new PerspectiveCamera(36, W / H, .1, 300);
+const WT = []; { const r = rng(21); const C = 8, R = 5;
+  for (let j = 0; j < R; j++) for (let i = 0; i < C; i++) { const id = PIMG[(i * 3 + j * 5) % PIMG.length], g = card(id, 3.2, 1.8, .08, .14);
+    const x = (i - (C - 1) / 2) * 3.45, y = ((R - 1) / 2 - j) * 2.0; g.position.set(x, y, -x * x * .035); g.rotation.y = -x * .07; sWall.add(g); WT.push({ g, x, y, d: Math.hypot(i - 1, j - 1) * .07 + r() * .15, by: g.rotation.y, bz: g.position.z }); } }
+const EW = embers(sWall, 70, 9, [30, 14, 8]);
+
+/* --- scene: carousel --- */
+const CAR = [['p_central_african_republic_1', 'AFRICAN CAUCUS'], ['p_cemac_project', 'CEMAC'], ['p_bank_of_kigali', 'BANK OF KIGALI'], ['p_braliwa', 'BRALIRWA'], ['p_equity_1', "EQUITY MEMBERS' GALA"], ['p_mtn_legacy', 'MTN'],
+  ['p_fpr', 'KIGALI PEACE MARATHON'], ['p_techno_1', 'TECNO'], ['p_rssb_1', 'RSSB'], ['p_tour_du_rwanda', 'TOUR DU RWANDA'], ['p_visit_rwanda', 'VISIT RWANDA'], ['p_bk_retreat_project', 'BK RETREAT']];
+const sCar = new Scene(); sCar.environment = ENV; sCar.background = BG_DEEP; lights(sCar);
+const cCar = new PerspectiveCamera(34, W / H, .1, 300);
+const RING = new Group(); sCar.add(RING); const RR = 8.6, NC = CAR.length;
+CAR.forEach(([id], k) => { const g = card(id, 4.8, 2.7, .1, .18), a = k / NC * PI * 2; g.position.set(Math.sin(a) * RR, 0, Math.cos(a) * RR); g.rotation.y = a; RING.add(g); });
+const floorGlow = new Mesh(new PlaneGeometry(30, 30), new MeshBasicMaterial({ map: GLOW, transparent: true, opacity: .35, blending: AdditiveBlending, depthWrite: false })); floorGlow.rotation.x = -PI / 2; floorGlow.position.set(0, -2.2, RR - 2); sCar.add(floorGlow);
+const EC = embers(sCar, 80, 17, [30, 14, 12]);
+
+/* --- scene: awards --- */
+const AW = [['a_bk', 'Bank of Kigali', 'Best Overall'], ['a_pmc', 'Sensitive PMC Golf League 2025', 'Sponsor Award'], ['a_toyota', 'Toyota PMC Golf Championship 2024', 'Sponsor Award'], ['a_alarm', 'Alarm Ministries', 'Irashimira']];
+const sAw = new Scene(); sAw.environment = ENV; sAw.background = BG_BLACK; lights(sAw);
+const cAw = new PerspectiveCamera(34, W / H, .1, 200);
+const floor = new Mesh(new PlaneGeometry(60, 30), new MeshStandardMaterial({ color: 0x021a14, roughness: .35, metalness: .4 })); floor.rotation.x = -PI / 2; floor.position.y = -1.6; sAw.add(floor);
+const TRO = AW.map(([id], i) => { const img = $(id), h = 2.9, w = h * img.naturalWidth / img.naturalHeight, x = (i - 1.5) * 3.3;
+  const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map: tex(id), transparent: true, alphaTest: .02, side: DoubleSide })); m.position.set(x, -1.6 + h / 2, 0); sAw.add(m);
+  const rf = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map: tex(id), transparent: true, opacity: .18, depthWrite: false })); rf.scale.y = -1; rf.position.set(x, -1.6 - h / 2, 0); sAw.add(rf);
+  const sp = new Mesh(new PlaneGeometry(3.4, 3.4), new MeshBasicMaterial({ map: GLOW, transparent: true, opacity: .0, blending: AdditiveBlending, depthWrite: false })); sp.rotation.x = -PI / 2; sp.position.set(x, -1.59, 0); sAw.add(sp);
+  const bk = new Sprite(new SpriteMaterial({ map: GLOW, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false })); bk.position.set(x, -.2, -1.2); bk.scale.setScalar(4.5); sAw.add(bk);
+  return { m, rf, sp, bk, x, h }; });
+const EA = embers(sAw, 70, 23, [26, 10, 8]);
+
+/* ================= DOM builders ================= */
+{ // C: photo tiles around the year card + strip
+  const pos = [[40, 60, 300, 190], [370, 40, 420, 150], [820, 30, 300, 180], [1160, 50, 330, 170], [1530, 40, 350, 190], [40, 300, 280, 470], [1600, 300, 290, 300], [1600, 630, 290, 300], [40, 820, 330, 220], [420, 900, 330, 150], [1200, 900, 360, 150]];
+  let h = ''; pos.forEach(([x, y, w, hh], i) => h += `<div class="tile" data-i="${i}" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px"><img src="${$(PIMG[(i * 4) % PIMG.length]).src}"></div>`);
+  $('cTiles').innerHTML = h;
+  let s = ''; for (let i = 0; i < 4; i++) s += `<div class="tile" style="left:${140 + i * 425}px;top:470px;width:400px;height:430px"><img src="${$(PIMG[(i * 3 + 2) % PIMG.length]).src}"></div>`;
+  $('cStrip').innerHTML = s;
+}
+const SERV = [['COMMUNICATION &amp; EVENTS', 'We turn ideas into impact and brands into trusted voices.'], ['DIGITAL MARKETING', 'Don’t chase clicks! Create momentum and leave impact with us.'],
+  ['CONTENT STRATEGY', 'Content without direction is just noise.'], ['SOCIAL MEDIA', 'We make brands social, not spammy.'], ['WEB DEVELOPMENT', 'Your website is your digital home.'], ['DIGITAL STRATEGY', 'Connect the dots before you make the moves.']];
+$('eList').innerHTML = SERV.map((s, i) => `<div class="A ab srv" style="left:0;top:${i * 150}px;font-size:100px">${s[0]}</div>`).join('');
+$('eDescWrap').innerHTML = SERV.map(s => `<div class="ab srvd" style="left:0;top:0;width:560px;font-size:34px;font-weight:600;line-height:1.3;opacity:0">${s[1]}</div>`).join('');
+$('hCaps').innerHTML = AW.map(a => `<div class="ab hcap" style="width:360px;text-align:center;transform:translateX(-50%)"><div class="A" style="font-size:34px;letter-spacing:.03em">${a[2].toUpperCase()}</div><div style="font-size:19px;font-weight:600;color:var(--mint);margin-top:6px;white-space:normal">${a[1]}</div></div>`).join('');
+{ let h = ''; const NL = 38; for (let r = 0; r < 3; r++) { h += `<div class="ab irow" style="left:0;top:${255 + r * 168}px;height:148px;width:9000px">`; for (let k = 0; k < 26; k++) { const id = 'l' + String((r * 13 + k) % NL).padStart(2, '0'); h += `<div class="ab" style="left:${k * 284}px;top:0;width:260px;height:148px;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 14px 30px rgba(0,60,48,.16)"><img src="${$(id).src}" style="width:100%;height:100%;object-fit:contain"></div>`; } h += '</div>'; } $('iRows').innerHTML = h; }
+{ let s = ''; for (let i = 0; i < 64; i++) { const a = i / 64 * PI * 2; s += `<line x1="${Math.cos(a) * 62}" y1="${Math.sin(a) * 62}" x2="${Math.cos(a) * 118}" y2="${Math.sin(a) * 118}" stroke="#1DE0B4" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1"/>`; } $('jSun').innerHTML = s; }
+
+/* ================= helpers for DOM anim ================= */
+const vis = (el, on) => el.style.display = on ? 'block' : 'none';
+function tf(el, x = 0, y = 0, s = 1, o = 1, extra = '') { el.style.transform = `translate(${x}px,${y}px) scale(${s}) ${extra}`; el.style.opacity = o; }
+function slam(el, u, from = 1.35, base = '') { const p = eo4(seg(u, 0, .35)); el.style.opacity = clamp(u / .06); el.style.transform = `${base} scale(${lerp(from, 1, p)})`; el.style.filter = p < .98 ? `blur(${(1 - p) * 14}px)` : 'none'; }
+function rise(el, u, d = 40, dur = .45) { const p = eo4(seg(u, 0, dur)); el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * d}px)`; }
+const proj = new Vector3();
+function toScreen(cam, x, y, z) { cam.updateMatrixWorld(); proj.set(x, y, z).project(cam); return [(proj.x * .5 + .5) * W, (-proj.y * .5 + .5) * H]; }
+
+/* ================= SEEK ================= */
+window.seek = function (t) {
+  t = clamp(t, 0, D - 1e-6);
+  for (const k in TL) vis($(k), t >= TL[k][0] && t < TL[k][1]);
+  let cam = null, scn = null;
+
+  /* ---- A + J: 3D logo ---- */
+  if (t < TL.A[1] || t >= TL.J[0]) {
+    scn = sLogo; cam = cLogo; const end = t >= TL.J[0];
+    sLogo.background = end ? BG_BLACK : BG_GREEN;
+    let ry, rx = 0, px = 0, py = .35, pz = 0, sc = 1, cx, cy, cz, lk = [0, .2, 0];
+    if (!end) {
+      ry = t < .4 ? -PI / 2 : lerp(-PI / 2 - PI * 2, 0, back(eo(seg(t, .4, 2.0)), .55)); if (t > 2.0) ry = .07 * Math.sin((t - 2) * 1.3);
+      rx = t < 2 ? -.15 * (1 - seg(t, .4, 2)) : 0;
+      cx = lerp(2.2, 0, eo(seg(t, 0, 2))); cy = lerp(.5, .4, seg(t, 0, 2)); cz = t < 2 ? lerp(4.4, 13.5, eo4(seg(t, .3, 2.0))) : 13.5 + (t - 2) * .4;
+      const out = ei(seg(t, 3.55, 4.05)); cz -= out * 11; ry += out * 1.2;
+      py = .45; lk = [0, -.55, 0];
+    } else {
+      const u = t - TL.J[0], k = seg(u, .1, 1.0);
+      px = lerp(-12, -2.75, eo4(k)); py = .45; ry = lerp(-3 * PI, 0, back(eo(k), .4)) + (u > 1 ? .06 * Math.sin((u - 1) * 1.1) : 0);
+      sc = .66; cx = 0; cy = .1; cz = 13.5 - seg(u, 1, 8) * .6;
+    }
+    mark.position.set(px, py, pz); mark.scale.setScalar(sc); mark.userData.pivot.rotation.set(rx, ry, 0);
+    cLogo.position.set(cx, cy, cz); cLogo.lookAt(lk[0], lk[1], lk[2]);
+    const hit = end ? t - (TL.J[0] + 1.0) : t - 2.0;
+    glow.position.set(px, py, -2.2); glow.scale.setScalar(13 + 3 * Math.exp(-Math.max(hit, 0) * 3)); glow.material.opacity = hit < 0 ? .25 * seg(hit, -1.5, 0) : (.4 + .8 * Math.exp(-hit * 3)) * (end ? .8 : 1 - seg(t, 3.5, 4));
+    rings.forEach((r, j) => { const u = hit - j * .12, k = seg(u, 0, 1.3); r.visible = u > 0 && k < 1; r.position.set(px, py, -.5); r.scale.setScalar(1.8 + eo(k) * 9); r.material.opacity = (1 - k) * .9; });
+    const g = [[.1, 1.4], [2.5, 3.4], [TL.J[0] + 1.3, TL.J[0] + 2.4]].map(([a, b]) => seg(t, a, b)).find(x => x > 0 && x < 1);
+    swLogo.intensity = g ? 3.4 * Math.sin(PI * g) : 0; swLogo.position.set(g ? lerp(-9, 9, ease(g)) : 0, 3, 6); swLogo.target.position.set(0, 0, 0);
+    runEmbers(EL, t, { x: px * .3, y: 0, z: 0 });
+    $('flash').style.opacity = .3 * Math.max(t >= 2 && t < 4 ? Math.exp(-(t - 2) * 8) : 0, end && hit >= 0 ? Math.exp(-hit * 8) : 0);
+    if (!end) { const w = $('aWord'), gr = $('aGroup'); const k1 = eo4(seg(t, 2.15, 2.75)), k2 = eo4(seg(t, 2.45, 3.05)); const out = seg(t, 3.5, 3.85);
+      w.style.opacity = k1 * (1 - out); w.style.letterSpacing = lerp(.45, .16, k1) + 'em'; gr.style.opacity = k2 * (1 - out); gr.style.transform = `translateY(${(1 - k2) * 26}px)`; }
+  }
+  /* ---- B ---- */
+  if (t >= TL.B[0] && t < TL.B[1]) { const u = t - TL.B[0];
+    slam($('b1'), u - .05, 1.25); slam($('b2'), u - .5, 1.5);
+    const up = ei(seg(u, 1.75, 2.0)); [$('b1'), $('b2')].forEach(e => { if (up > 0) { e.style.transform += ` translateY(${-up * 700}px)`; } });
+    const cc = $('bCard'), ck = eo5(seg(u, 1.85, 2.35));
+    cc.style.clipPath = `inset(${(1 - ck) * 45}% ${(1 - ck) * 48}% ${(1 - ck) * 45}% ${(1 - ck) * 48}% round 26px)`; cc.style.opacity = ck > 0 ? 1 : 0;
+    cc.querySelector('img').style.transform = `scale(${1.25 - .15 * eo(seg(u, 1.85, 4))})`;
+    const ek = eo4(seg(u, 2.1, 2.6)), sp = lerp(0, 175, eo4(seg(u, 2.35, 2.9)));
+    $('bE2').style.clipPath = `inset(0 ${(1 - ek) * 100}% 0 0)`; $('bE2').style.opacity = u > 2.1 ? 1 : 0;
+    $('bE1').style.transform = `translateY(${-sp}px)`; $('bE3').style.transform = `translateY(${sp}px)`; $('bE1').style.opacity = $('bE3').style.opacity = seg(u, 2.35, 2.6);
+    const z = ei(seg(u, 3.55, 4.0)); [$('bCard'), $('bE1'), $('bE2'), $('bE3')].forEach(e => { e.style.scale = 1 + z * .35; });
+  }
+  /* ---- C ---- */
+  if (t >= TL.C[0] && t < TL.C[1]) { const u = t - TL.C[0];
+    const ck = back(seg(u, .05, .55), 1.3); $('cCard').style.transform = `scale(${lerp(.7, 1, ck)}) rotate(${(1 - eo(seg(u, .05, .55))) * -4}deg)`; $('cCard').style.opacity = clamp(u / .1);
+    const yr = Math.round(lerp(2015, 2026, ease(seg(u, 1.0, 2.4)))); $('cYear').textContent = yr;
+    $('cYear').style.color = yr === 2026 ? '#fff' : '#fff'; $('cYear').style.transform = `scale(${1 + .06 * Math.exp(-Math.max(0, u - 2.4) * 6) * (u > 2.4 ? 1 : 0)})`;
+    rise($('cKick'), u - 1.4, 24);
+    [...$('cTiles').children].forEach((el, i) => { const k = eo4(seg(u, .1 + i * .04, .6 + i * .04)), x = parseFloat(el.style.left), dx = x < 600 ? -1 : x > 1300 ? 1 : 0, dy = dx === 0 ? (parseFloat(el.style.top) < 500 ? -1 : 1) : 0;
+      el.style.transform = `translate(${(1 - k) * dx * 500 + Math.sin(u * .8 + i) * 8}px,${(1 - k) * dy * 400}px)`; });
+    const o2 = eo5(seg(u, 2.55, 3.0)), o1 = 1 - o2;
+    $('cCard').style.translate = `${-o2 * 1900}px 0`; $('cTiles').style.transform = `translateX(${-o2 * 1900}px)`; $('cKick').style.translate = `${-o2 * 1900}px 0`;
+    $('cBar').style.transform = `translateX(${(1 - o2) * 1920}px)`;
+    [...$('cStrip').children].forEach((el, i) => { const k = eo5(seg(u, 2.65 + i * .08, 3.15 + i * .08)); el.style.transform = `translateY(${(1 - k) * 700}px)`; el.querySelector('img').style.transform = `scale(${1.15 - .1 * seg(u, 2.6, 4)})`; });
+  }
+  /* ---- D: wall ---- */
+  if (t >= TL.D[0] && t < TL.D[1]) { const u = t - TL.D[0]; scn = sWall; cam = cWall;
+    const k = eo(seg(u, 0, 2.6)); cWall.position.set(lerp(-7, 0, k), lerp(2.2, 0, k), lerp(5, 14.5, k) + u * .35); cWall.lookAt(lerp(-5, 0, k), lerp(1.5, 0, k), 0);
+    cWall.rotation.z += lerp(-.08, 0, k);
+    WT.forEach(o => { const f = eo4(seg(u, o.d, o.d + .7)); o.g.rotation.x = (1 - f) * PI / 2; o.g.rotation.y = o.by; o.g.position.z = o.bz - (1 - f) * 3; o.g.position.y = o.y + Math.sin(t * 1.2 + o.x) * .05; o.g.scale.setScalar(Math.max(.001, f)); });
+    runEmbers(EW, t, { x: 0, y: 0, z: 4 });
+    const dc = $('dCard'), p = back(seg(u, 1.25, 1.75), 1.4), out = ei(seg(u, 4.1, 4.5));
+    dc.style.opacity = seg(u, 1.25, 1.35) * (1 - out); dc.style.transform = `scale(${lerp(.3, 1, p) * (1 - out * .3)}) rotate(${(1 - eo(seg(u, 1.25, 1.75))) * 6}deg)`;
+    const n = Math.round(456 * eo(seg(u, 1.45, 3.0))); $('dNum').textContent = n + (u > 1.45 ? '+' : '');
+    rise($('dKick'), u - 2.4, 30); $('dKick').style.opacity = +$('dKick').style.opacity * (1 - out);
+  }
+  /* ---- E: services ---- */
+  if (t >= TL.E[0] && t < TL.E[1]) { const u = t - TL.E[0];
+    const step = (u - .35) / .6, k = clamp(Math.floor(step), 0, 5), fr = step - Math.floor(step), cont = clamp(Math.floor(step) + (step >= 0 && step < 5 ? eo4(clamp(fr * 2.5)) : 0), 0, 5);
+    const yc = 540 - 60 - cont * 150 + (1 - eo4(seg(u, 0, .5))) * 500;
+    $('eList').style.transform = `translateY(${yc}px)`;
+    [...document.querySelectorAll('.srv')].forEach((el, i) => { const act = Math.abs(cont - i) < .5; el.className = 'A ab srv' + (act ? '' : ' ghost'); el.style.color = act ? '#fff' : ''; el.style.transform = `translateX(${act ? 0 : 30}px)`; });
+    [...document.querySelectorAll('.srvd')].forEach((el, i) => { const on = i === Math.round(cont); el.style.opacity = on ? eo(seg(fr, 0, .4)) || (i === 5 && step > 5 ? 1 : 0) : 0; if (on && step < 0) el.style.opacity = 0; el.style.transform = `translateY(${on ? (1 - eo(seg(fr, 0, .4))) * 20 : 0}px)`; });
+  }
+  /* ---- F: carousel ---- */
+  if (t >= TL.F[0] && t < TL.F[1]) { const u = t - TL.F[0]; scn = sCar; cam = cCar;
+    const st = (u - .9) / .5, base = Math.floor(st), fr = st - base;
+    let kf = st < 0 ? 0 : Math.min(NC - 1, base + eo5(clamp(fr * 2.2)));
+    RING.rotation.y = -kf / NC * PI * 2 + (1 - eo(seg(u, 0, 1.0))) * 1.2;
+    const k = eo(seg(u, 0, 1.0)), out = ei(seg(u, 6.6, 7.05));
+    cCar.position.set(0, lerp(5, .55, k) + out * 3, lerp(RR + 22, RR + 10.5, k) + out * 6); cCar.lookAt(0, lerp(-1, 0, k), RR - 2);
+    runEmbers(EC, t, { x: 0, y: 0, z: RR });
+    const idx = Math.round(clamp(kf, 0, NC - 1)), lp = st < 0 ? seg(u, .5, .9) : (fr < .45 ? eo4(seg(fr, 0, .45)) : 1);
+    $('fName').textContent = CAR[idx][1]; $('fNum').textContent = String(idx + 1).padStart(2, '0') + ' / ' + NC;
+    $('fName').style.clipPath = `inset(0 0 ${(1 - lp) * 100}% 0)`; $('fName').style.transform = `translateY(${(1 - lp) * 40}px)`;
+    rise($('fKick'), u - .3, 20); rise($('fHead'), u - .35, 30);
+    $('F').style.opacity = 1 - out;
+  }
+  /* ---- G: process ---- */
+  if (t >= TL.G[0] && t < TL.G[1]) { const u = t - TL.G[0];
+    rise($('gKick'), u - .05, 20);
+    [0, 1, 2].forEach(i => { const el = $('g' + i), k = eo5(seg(u, .1 + i * .3, .6 + i * .3)); el.style.clipPath = `inset(${(1 - k) * 100}% 0 0 0 round 26px)`; el.style.transform = `translateY(${(1 - k) * 120}px)`;
+      el.querySelector('img').style.transform = `scale(${1.2 - .12 * seg(u, .1 + i * .3, 2.5)})`; const pl = el.querySelector('.pill'); const pk = eo4(seg(u, .45 + i * .3, .85 + i * .3)); pl.style.transform = `translateX(${(1 - pk) * -60}px)`; pl.style.opacity = pk; });
+  }
+  /* ---- H: awards ---- */
+  if (t >= TL.H[0] && t < TL.H[1]) { const u = t - TL.H[0]; scn = sAw; cam = cAw;
+    const k = eo(seg(u, 0, 2.2)); cAw.position.set(lerp(-5, 0, k) + Math.sin(u * .5) * .3, lerp(.4, .9, k), lerp(7.5, 11.5, k)); cAw.lookAt(lerp(-2.5, 0, k), .1, 0);
+    TRO.forEach((o, i) => { const f = eo4(seg(u, .2 + i * .18, .9 + i * .18)), dy = (1 - f) * -3.2, yaw = Math.sin(u * 1.1 + i) * .18;
+      o.m.position.y = -1.6 + o.h / 2 + dy; o.rf.position.y = -1.6 - o.h / 2 - dy; o.m.rotation.y = o.rf.rotation.y = yaw; o.m.material.opacity = f; o.rf.material.opacity = .18 * f;
+      o.sp.material.opacity = .55 * f; o.bk.material.opacity = .35 * f * (.85 + .15 * Math.sin(u * 3 + i)); });
+    runEmbers(EA, t, { x: 0, y: 1, z: 1 }, 10);
+    rise($('hKick'), u - .2, 20); slam($('hHead'), u - .35, 1.2);
+    [...document.querySelectorAll('.hcap')].forEach((el, i) => { const o = TRO[i], [sx, sy] = toScreen(cAw, o.x, -1.6, 0); el.style.left = sx + 'px'; el.style.top = (sy + 34) + 'px'; const p = eo4(seg(u, .9 + i * .18, 1.4 + i * .18)); el.style.opacity = p; el.style.transform = `translateX(-50%) translateY(${(1 - p) * 20}px)`; });
+  }
+  /* ---- I: clients ---- */
+  if (t >= TL.I[0] && t < TL.I[1]) { const u = t - TL.I[0];
+    slam($('iHead'), u - .05, 1.15);
+    [...document.querySelectorAll('.irow')].forEach((el, r) => { const dir = r % 2 ? 1 : -1, intro = (1 - eo4(seg(u, .05 + r * .1, .7 + r * .1))) * 1500 * -dir; el.style.transform = `translateX(${(r % 2 ? -3300 : -300) + dir * u * 140 + intro}px)`; });
+    const q = $('iQuote'), qk = back(seg(u, 1.2, 1.7), 1.3); q.style.opacity = seg(u, 1.2, 1.3); q.style.transform = `translateY(${(1 - qk) * 160}px)`;
+  }
+  /* ---- J: end overlay ---- */
+  if (t >= TL.J[0]) { const u = t - TL.J[0];
+    $('jSep').style.height = eo4(seg(u, 1.1, 1.6)) * 260 + 'px';
+    [...$('jSun').children].forEach((l, i) => l.setAttribute('stroke-dashoffset', 1 - eo4(seg(u, 1.4 + i * .006, 1.9 + i * .006))));
+    $('jSun').style.transform = `rotate(${u * 6}deg)`;
+    const o1 = eo4(seg(u, 1.3, 1.8)); $('j1').style.clipPath = `inset(${(1 - o1) * 100}% 0 0 0)`; $('j1').style.transform = `translateY(${(1 - o1) * 60}px)`;
+    rise($('jY'), u - 1.7, 40); rise($('jS'), u - 2.0, 20); rise($('jMis'), u - 2.5, 20); rise($('jUrl'), u - 2.9, 24); rise($('jCon'), u - 3.1, 20);
+  }
+  /* ---- wipes (rounded panels sweeping up) ---- */
+  const w1 = $('w1'), w2 = $('w2'); let on = false;
+  WIPES.forEach(s => { if (t >= s - .02 && t < s + .55) { on = true; const a = eo4(seg(t, s, s + .25)), b = ei(seg(t, s + .25, s + .5)), a2 = eo4(seg(t, s + .05, s + .3)), b2 = ei(seg(t, s + .28, s + .55));
+    w1.style.cssText = `background:#1de0b4;left:-60px;width:2040px;top:${lerp(1100, -60, a) - b * 1300}px;height:1200px`; w2.style.cssText = `background:#003c30;left:-60px;width:2040px;top:${lerp(1100, -60, a2) - b2 * 1300}px;height:1200px`; } });
+  if (!on) { w1.style.cssText = w2.style.cssText = 'display:none'; }
+  $('fade').style.opacity = 1 - seg(t, 0, .2) + seg(t, 44.2, 45);
+  if (scn) renderer.render(scn, cam);
+};
+
+/* preview */
+document.fonts.ready.then(() => seek(0)); seek(0);
+if (!RENDER) {
+  const st = $('stage'), au = $('music'); $('ui').style.display = 'flex';
+  const fit = () => { const s = Math.min(innerWidth / W, (innerHeight - 52) / H); st.style.transform = `scale(${s})`; st.style.left = ((innerWidth - W * s) / 2) + 'px'; st.style.top = ((innerHeight - 52 - H * s) / 2) + 'px'; };
+  addEventListener('resize', fit); fit();
+  $('pp').onclick = () => { if (au.paused) { au.play(); $('pp').textContent = 'Pause'; } else { au.pause(); $('pp').textContent = 'Play'; } };
+  $('scrub').oninput = e => { au.currentTime = e.target.value / 1000 * D; };
+  (function loop() { const t = au.currentTime; seek(t); if (!au.paused) $('scrub').value = t / D * 1000; requestAnimationFrame(loop); })();
+}
+}
+</script></body></html>

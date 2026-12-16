@@ -14,3 +14,12 @@ film/music/
 .env.*
 .DS_Store
 __pycache__/
+# licensed music (Epidemic Sound) - keep locally
+projects/*/music/
+# generated pages
+projects/website-promo/sensitive-website-promo.html
+projects/pitch-promo-9x16/s3nsitive-promo-9x16.html
+projects/promo-video/sensitive-group-promo.html
+projects/3d-logo-showreel/s3nsitive-3d-logo.html
+projects/3d-logo-showreel/s3nsitive-3d-showreel.html
+projects/teal-promo/sensitive-teal-promo.html

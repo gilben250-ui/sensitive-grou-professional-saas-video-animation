@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SENSITIVE GROUP — Brand Promo (Teal)</title>
+<style>
+@font-face{font-family:'Jakarta';src:url(data:font/woff2;base64,__JAK__) format('woff2');font-weight:300 800;font-display:block}
+@font-face{font-family:'Bebas';src:url(data:font/woff2;base64,__BEBAS__) format('woff2');font-display:block}
+:root{--teal:#00B2A9;--teal2:#14CFC4;--navy:#0B2E94;--ink:#071A55;--mist:#EAF8F7}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#000;overflow:hidden;width:100%;height:100%}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:#fff;font-family:Jakarta,sans-serif;color:var(--ink)}
+.abs{position:absolute}.full{position:absolute;inset:0}
+.sc{position:absolute;inset:0;display:none;overflow:hidden}
+.t{color:var(--teal)}.n{color:var(--navy)}
+svg{overflow:visible}
+/* intro */
+#i_bgdots{opacity:.5;background-image:radial-gradient(rgba(0,178,169,.25) 2px,transparent 2.5px);background-size:44px 44px}
+#i_ring{left:960px;top:540px;width:10px;height:10px;border-radius:50%;border:3px solid var(--teal);transform:translate(-50%,-50%)}
+#i_mark{left:960px;top:430px;width:360px;transform:translate(-50%,-50%)}
+#i_word{left:0;right:0;top:690px;text-align:center;font-weight:800;font-size:112px;letter-spacing:.06em;color:var(--navy);line-height:1}
+#i_word span{display:inline-block}
+#i_grp{left:0;right:0;top:812px;text-align:center;font-weight:800;font-size:64px;letter-spacing:.32em;color:var(--teal);line-height:1;padding-left:.32em}
+#i_grp span{display:inline-block}
+/* kinetic */
+#k_bg{background:var(--navy)}
+.kline{left:150px;font-family:Bebas;font-size:210px;line-height:1;color:#fff;white-space:nowrap}
+.kbar{height:190px;background:var(--teal)}
+#k_small{left:156px;top:205px;font-size:30px;font-weight:700;letter-spacing:.4em;color:var(--teal2)}
+.kmark{width:620px;right:-80px;top:180px;opacity:.12}
+/* services */
+#s_head{left:150px;top:120px;font-family:Bebas;font-size:120px;line-height:1;color:var(--navy)}
+#s_head small{display:block;font-family:Jakarta;font-size:26px;font-weight:700;letter-spacing:.4em;color:var(--teal);margin-bottom:14px}
+.svc{top:420px;width:380px;height:440px;border-radius:28px;background:#fff;box-shadow:0 30px 60px rgba(11,46,148,.14);padding:46px 40px;overflow:hidden}
+.svc .ic{width:96px;height:96px;border-radius:24px;background:var(--mist);display:flex;align-items:center;justify-content:center;margin-bottom:40px}
+.svc h3{font-family:Bebas;font-size:62px;line-height:.95;color:var(--navy);font-weight:400}
+.svc p{font-size:22px;line-height:1.45;color:#4a5a86;margin-top:18px}
+.svc .bar{position:absolute;left:0;bottom:0;height:10px;background:var(--teal)}
+/* projects */
+.pj{background:var(--mist)}
+.pj .big{border-radius:30px;overflow:hidden;box-shadow:0 40px 80px rgba(7,26,85,.25)}
+.pj .big img,.pj .sm img{width:100%;height:100%;object-fit:cover;display:block}
+.pj .sm{border-radius:20px;overflow:hidden;box-shadow:0 24px 50px rgba(7,26,85,.22);border:8px solid #fff}
+.pj .card{background:var(--navy);color:#fff;border-radius:26px;padding:44px 50px;width:700px}
+.pj .card .lab{font-size:22px;font-weight:700;letter-spacing:.32em;color:var(--teal2)}
+.pj .card h2{font-family:Bebas;font-weight:400;font-size:100px;line-height:.92;margin-top:16px}
+.pj .card .ln{height:6px;background:var(--teal);margin:26px 0 20px;width:0}
+.pj .card p{font-size:26px;color:rgba(255,255,255,.82)}
+.pj .num{font-family:Bebas;font-size:420px;line-height:.8;color:rgba(0,178,169,.13)}
+.wipe{background:var(--teal)}
+/* clients */
+#c_head{left:0;right:0;top:80px;text-align:center;font-family:Bebas;font-size:110px;color:var(--navy);line-height:1}
+#c_head small{display:block;font-family:Jakarta;font-size:24px;font-weight:700;letter-spacing:.45em;color:var(--teal);margin-bottom:12px}
+.lg{width:196px;height:112px;border-radius:16px;background:#fff;box-shadow:0 12px 28px rgba(11,46,148,.12);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.lg img{width:100%;height:100%;object-fit:contain}
+/* end */
+#e_bg{background:var(--teal)}
+#e_mark{left:960px;top:400px;width:300px;transform:translate(-50%,-50%)}
+#e_word{left:0;right:0;top:600px;text-align:center;font-weight:800;font-size:104px;letter-spacing:.06em;color:var(--navy);line-height:1}
+#e_grp{left:0;right:0;top:716px;text-align:center;font-weight:800;font-size:58px;letter-spacing:.32em;padding-left:.32em;color:var(--teal);line-height:1}
+#e_tag{left:0;right:0;top:830px;text-align:center;font-size:30px;font-weight:700;letter-spacing:.42em;color:var(--ink)}
+#e_url{left:0;right:0;top:890px;text-align:center;font-size:28px;font-weight:600;letter-spacing:.12em;color:#5b6890}
+#e_line{left:960px;top:808px;height:4px;width:0;background:var(--teal);transform:translateX(-50%)}
+#fade{position:absolute;inset:0;z-index:30;background:#fff;pointer-events:none}
+#ui{position:fixed;left:0;right:0;bottom:0;height:52px;background:#16161a;display:none;align-items:center;gap:12px;padding:0 16px;font:13px system-ui;color:#ccc;z-index:10}
+#ui button{background:#00B2A9;color:#fff;border:0;border-radius:6px;padding:7px 16px;font-weight:600}#ui input{flex:1}
+</style></head><body>
+<div id="stage">
+
+<!-- 1 INTRO -->
+<div class="sc" id="sc1">
+  <div class="full" id="i_bgdots"></div>
+  <div class="abs" id="i_ring"></div>
+  <svg class="abs" id="i_mark" viewBox="0 0 464 495"><defs><mask id="mk1"><path id="i_wipe" fill="none" stroke="#fff" stroke-width="520" d=""/></mask></defs><path d="__MARK__" fill="#00B2A9" mask="url(#mk1)"/></svg>
+  <div class="abs" id="i_word"></div>
+  <div class="abs" id="i_grp"></div>
+</div>
+
+<!-- 2 KINETIC -->
+<div class="sc" id="sc2">
+  <div class="full" id="k_bg"></div>
+  <svg class="abs kmark" viewBox="0 0 464 495"><path d="__MARK__" fill="#fff"/></svg>
+  <div class="abs" id="k_small">SENSITIVE GROUP · KIGALI</div>
+  <div class="abs kbar" id="kb1" style="left:130px;top:290px"></div>
+  <div class="abs kline" id="kl1" style="top:280px">WE CREATE</div>
+  <div class="abs kbar" id="kb2" style="left:130px;top:490px"></div>
+  <div class="abs kline" id="kl2" style="top:480px">EXPERIENCES</div>
+  <div class="abs kbar" id="kb3" style="left:130px;top:690px"></div>
+  <div class="abs kline" id="kl3" style="top:680px">THAT <span id="kl3b">CONNECT.</span></div>
+</div>
+
+<!-- 3 SERVICES -->
+<div class="sc" id="sc3" style="background:var(--mist)">
+  <div class="abs" id="s_head"><small>WHAT WE DO</small>ONE AGENCY. <span class="t">FULL SERVICE.</span></div>
+  <div class="abs svc" id="sv0" style="left:150px"><div class="ic"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#00B2A9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a3 3 0 0 1 0 6"/><path d="M19 6a7 7 0 0 1 0 12"/></svg></div><h3>COMMUNI&shy;CATION</h3><p>Strategy, PR, media &amp; content that exposes your brand.</p><div class="bar"></div></div>
+  <div class="abs svc" id="sv1" style="left:570px"><div class="ic"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#00B2A9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M7 9h6M7 12h4"/></svg></div><h3>CONFERENCES · PCO</h3><p>Summits &amp; high-level meetings, managed end to end.</p><div class="bar"></div></div>
+  <div class="abs svc" id="sv2" style="left:990px"><div class="ic"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#00B2A9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></div><h3>EVENT MANAGEMENT</h3><p>Galas, launches &amp; activations that people remember.</p><div class="bar"></div></div>
+  <div class="abs svc" id="sv3" style="left:1410px"><div class="ic"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#00B2A9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M8.5 12.5L7 21l5-3 5 3-1.5-8.5"/></svg></div><h3>SPORTS EVENTS</h3><p>World-class races, marathons &amp; tournaments.</p><div class="bar"></div></div>
+</div>
+
+<!-- 4 PROJECTS (4 scenes) -->
+<div class="sc pj" id="p0">
+  <div class="abs num" style="left:110px;top:40px">01</div>
+  <div class="abs big" style="left:820px;top:150px;width:960px;height:535px"><img src="assets/uci_podium.jpg"></div>
+  <div class="abs sm" style="left:1300px;top:690px;width:330px;height:245px"><img src="assets/uci_c1.jpg"></div>
+  <div class="abs sm" style="left:930px;top:720px;width:330px;height:245px"><img src="assets/uci_c3.jpg"></div>
+  <div class="abs card" style="left:120px;top:300px"><div class="lab">PROJECT 01 · SPORTS</div><h2>UCI ROAD WORLD<br>CHAMPIONSHIPS <span class="t">2025</span></h2><div class="ln"></div><p>Kigali — first African host city.</p></div>
+</div>
+<div class="sc pj" id="p1">
+  <div class="abs num" style="left:110px;top:40px">02</div>
+  <div class="abs big" style="left:820px;top:170px;width:980px;height:420px"><img src="assets/caucus_room.jpg"></div>
+  <div class="abs sm" style="left:1180px;top:620px;width:560px;height:246px"><img src="assets/caucus_stage.jpg"></div>
+  <div class="abs card" style="left:120px;top:300px"><div class="lab">PROJECT 02 · CONFERENCE</div><h2>AFRICAN<br>CAUCUS <span class="t">2025</span></h2><div class="ln"></div><p>IMF &amp; World Bank African Governors.</p></div>
+</div>
+<div class="sc pj" id="p2">
+  <div class="abs num" style="left:110px;top:40px">03</div>
+  <div class="abs sm" style="left:860px;top:170px;width:470px;height:340px"><img src="assets/mara_pod.jpg"></div>
+  <div class="abs sm" style="left:1360px;top:240px;width:440px;height:320px"><img src="assets/mara_1.jpg"></div>
+  <div class="abs sm" style="left:1040px;top:560px;width:470px;height:340px"><img src="assets/mara_2.jpg"></div>
+  <div class="abs card" style="left:120px;top:300px"><div class="lab">PROJECT 03 · SPORTS</div><h2>KIGALI INTERNATIONAL<br><span class="t">PEACE</span> MARATHON</h2><div class="ln"></div><p>Thousands of runners, one city.</p></div>
+</div>
+<div class="sc pj" id="p3">
+  <div class="abs num" style="left:110px;top:40px">04</div>
+  <div class="abs big" style="left:820px;top:150px;width:980px;height:524px"><img src="assets/gala_stage.jpg"></div>
+  <div class="abs sm" style="left:880px;top:700px;width:320px;height:235px"><img src="assets/golf_swing.jpg"></div>
+  <div class="abs sm" style="left:1230px;top:720px;width:320px;height:235px"><img src="assets/golf_trophy.jpg"></div>
+  <div class="abs sm" style="left:1580px;top:690px;width:300px;height:220px"><img src="assets/gala_1.jpg"></div>
+  <div class="abs card" style="left:120px;top:300px"><div class="lab">PROJECT 04 · SPORTS &amp; GALA</div><h2>VISIT RWANDA<br>GOLF <span class="t">CHALLENGE</span></h2><div class="ln"></div><p>Tournament &amp; sponsors gala night.</p></div>
+</div>
+
+<!-- 5 CLIENTS -->
+<div class="sc" id="sc5" style="background:#fff">
+  <div class="full" style="opacity:.6;background-image:radial-gradient(rgba(0,178,169,.22) 2px,transparent 2.5px);background-size:44px 44px"></div>
+  <div class="abs" id="c_head"><small>OUR CLIENTS &amp; PARTNERS</small>TRUSTED BY <span class="t">LEADING BRANDS</span></div>
+  <div id="c_grid"></div>
+</div>
+
+<!-- 6 END -->
+<div class="sc" id="sc6" style="background:#fff">
+  <div class="full" id="e_bg"></div>
+  <svg class="abs" id="e_mark" viewBox="0 0 464 495"><path d="__MARK__" fill="#00B2A9"/></svg>
+  <div class="abs" id="e_word">SENSITIVE</div>
+  <div class="abs" id="e_grp">GROUP</div>
+  <div class="abs" id="e_line"></div>
+  <div class="abs" id="e_tag">IMPACTFUL <span class="t">SOLUTIONS.</span></div>
+  <div class="abs" id="e_url">www.sensitive.co.rw</div>
+</div>
+
+<!-- transitions -->
+<div class="abs wipe" id="w1" style="z-index:20;left:0;top:0;width:0;height:1080px"></div>
+<div class="abs" id="w2" style="z-index:21;left:0;top:0;width:0;height:1080px;background:var(--navy)"></div>
+<div id="fade"></div>
+</div>
+<div style="display:none">__LOGOIMGS__</div>
+<div id="ui"><button id="pp">Play</button><input id="scrub" type="range" min="0" max="1000" value="0"></div>
+
+<script>
+const D = 34; window.VIDEO = { w: 1920, h: 1080, duration: D };
+const RENDER = location.search.includes('render');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const eo = x => (x = clamp(x), 1 - Math.pow(1 - x, 3));
+const eo4 = x => (x = clamp(x), 1 - Math.pow(1 - x, 4));
+const ei = x => (x = clamp(x), x * x * x);
+const back = (x, c = 1.6) => { x = clamp(x); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const $ = id => document.getElementById(id);
+const rng = s => () => (s = (s + 0x6D2B79F5) | 0, s = Math.imul(s ^ (s >>> 15), 1 | s), s ^= s + Math.imul(s ^ (s >>> 7), 61 | s), ((s ^ (s >>> 14)) >>> 0) / 4294967296);
+
+/* letters */
+const split = (el, txt) => { el.innerHTML = [...txt].map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join(''); return [...el.children]; };
+const iW = split($('i_word'), 'SENSITIVE'), iG = split($('i_grp'), 'GROUP');
+/* radial wipe path for the mark mask: spiral arc around centre */
+{ const cx = 232, cy = 248, r = 260; let d = `M${cx + r} ${cy}`; for (let a = 0; a <= 360; a += 4) { const q = a * Math.PI / 180; d += ` L${(cx + r * Math.cos(q)).toFixed(1)} ${(cy + r * Math.sin(q)).toFixed(1)}`; } $('i_wipe').setAttribute('d', d); $('i_wipe').setAttribute('pathLength', '1'); $('i_wipe').setAttribute('stroke-dasharray', '1 1'); }
+/* client grid */
+const LOGOS = []; { const g = $('c_grid'), r = rng(9);
+  for (let k = 0; k < 40; k++) { const c = k % 8, row = Math.floor(k / 8), el = document.createElement('div'); el.className = 'abs lg';
+    el.innerHTML = `<img src="${$('lgsrc' + k).src}">`; const x = 960 + (c - 3.5) * 214 - 98, y = 330 + row * 132; el.style.left = x + 'px'; el.style.top = y + 'px'; g.appendChild(el);
+    LOGOS.push({ el, d: 23.35 + (c + row) * .07 + r() * .12 }); } }
+
+/* scene timing */
+const SC = [['sc1', 0, 4.0], ['sc2', 4.0, 8.3], ['sc3', 8.3, 12.5], ['p0', 12.5, 15.5], ['p1', 15.2, 18.2], ['p2', 17.9, 20.9], ['p3', 20.6, 23.3], ['sc5', 23.3, 28.3], ['sc6', 28.3, 34]];
+// note: sc5 sits on top of p3 during the wipe; clients start at 23.1 (after wipe)
+function show(t) { SC.forEach(([id, a, b]) => $(id).style.display = t >= a && t < b ? 'block' : 'none'); }
+function tr(el, x = 0, y = 0, s = 1, r = 0, o = 1) { el.style.transform = `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`; el.style.opacity = o; }
+
+window.seek = function (t) {
+  t = clamp(t, 0, D - 1e-6); show(t);
+  // z-order: later scenes on top
+  /* ---------- 1 INTRO 0–4.3 ---------- */
+  if (t < 4.0) {
+    const ring = $('i_ring'), rk = eo(seg(t, .1, 1.1)); ring.style.width = ring.style.height = lerp(10, 1500, rk) + 'px'; ring.style.opacity = 1 - rk; ring.style.borderWidth = lerp(18, 2, rk) + 'px';
+    $('i_wipe').setAttribute('stroke-dashoffset', 1 - ease(seg(t, .25, 1.35)));
+    const mk = back(seg(t, .25, 1.2), 1.2); $('i_mark').style.transform = `translate(-50%,-50%) scale(${lerp(.6, 1, mk)}) rotate(${lerp(-90, 0, eo(seg(t, .25, 1.35)))}deg)`;
+    iW.forEach((s, i) => { const k = seg(t, 1.3 + i * .045, 1.8 + i * .045); s.style.transform = `translateY(${(1 - eo4(k)) * 90}px)`; s.style.opacity = eo(k); s.style.filter = `blur(${(1 - eo(k)) * 8}px)`; });
+    iG.forEach((s, i) => { const k = seg(t, 1.75 + i * .06, 2.25 + i * .06); s.style.transform = `translateY(${(1 - eo4(k)) * -50}px)`; s.style.opacity = eo(k); });
+    $('i_bgdots').style.transform = `scale(${1 + t * .02})`;
+    const out = ei(seg(t, 3.5, 4.0)); $('sc1').style.transform = `scale(${1 + out * .25})`;
+  }
+  /* wipe 1: teal then navy, 3.75–4.35 */
+  { const a = eo4(seg(t, 3.7, 4.05)), b = eo4(seg(t, 3.85, 4.2)), o1 = seg(t, 4.0, 4.35);
+    const w1 = $('w1'), w2 = $('w2');
+    // generic band wipes used multiple times
+    const wipes = [[3.7], [8.0], [12.2], [23.0], [28.0]];
+    let shown = false;
+    wipes.forEach(([s]) => { const k1 = seg(t, s, s + .35), k2 = seg(t, s + .3, s + .65); if (t >= s && t < s + .7) { shown = true; const p = eo4(k1), q = ei(k2);
+      w1.style.left = (q * 1920) + 'px'; w1.style.width = ((p - q) * 1920) + 'px';
+      const p2 = eo4(seg(t, s + .08, s + .43)), q2 = ei(seg(t, s + .38, s + .7)); w2.style.left = (q2 * 1920) + 'px'; w2.style.width = Math.max(0, (p2 - q2) * 1920) + 'px'; } });
+    if (!shown) { w1.style.width = w2.style.width = '0px'; }
+  }
+  /* ---------- 2 KINETIC 4.0–8.4 ---------- */
+  if (t >= 4.0 && t < 8.4) {
+    const u = t - 4.0;
+    $('k_small').style.opacity = eo(seg(u, .3, .8)); $('k_small').style.letterSpacing = lerp(.7, .4, eo(seg(u, .3, 1))) + 'em';
+    [1, 2, 3].forEach(i => { const a = .35 + (i - 1) * .45, bar = $('kb' + i), ln = $('kl' + i);
+      const bIn = eo4(seg(u, a, a + .35)), bOut = ei(seg(u, a + .35, a + .7));
+      const wdt = ln.offsetWidth + 40; bar.style.left = (130 + bOut * wdt) + 'px'; bar.style.width = (bIn - bOut) * wdt + 'px';
+      ln.style.clipPath = u > a + .35 ? 'none' : 'inset(0 100% 0 0)';
+      const ex = ei(seg(u, 3.6, 4.2)); ln.style.transform = `translateX(${-ex * (300 + i * 120)}px)`; ln.style.opacity = 1 - ex; });
+    $('kl3b').style.color = u > 1.95 ? '#14CFC4' : '#fff';
+    document.querySelector('.kmark').style.transform = `rotate(${u * 8}deg) scale(${1 + u * .03})`;
+  }
+  /* ---------- 3 SERVICES 8.1–12.6 ---------- */
+  if (t >= 8.3 && t < 12.5) {
+    const u = t - 8.3, h = $('s_head'), hk = eo4(seg(u, .35, .95)); h.style.transform = `translateY(${(1 - hk) * 60}px)`; h.style.opacity = hk;
+    [0, 1, 2, 3].forEach(i => { const el = $('sv' + i), k = seg(u, .7 + i * .16, 1.4 + i * .16), p = back(k, 1.3);
+      el.style.transform = `translateY(${(1 - p) * 260 + Math.sin(u * 1.6 + i) * 6}px) rotate(${(1 - eo(k)) * (i % 2 ? 6 : -6)}deg)`; el.style.opacity = eo(k);
+      el.querySelector('.bar').style.width = eo4(seg(u, 1.4 + i * .16, 2.2 + i * .16)) * 100 + '%';
+      const ex = ei(seg(u, 3.8 + i * .05, 4.3 + i * .05)); if (ex > 0) { el.style.transform += ` translateY(${-ex * 700}px)`; el.style.opacity = 1 - ex; } });
+    const ex = ei(seg(u, 3.75, 4.2)); if (ex > 0) { h.style.opacity = 1 - ex; }
+  }
+  /* ---------- 4 PROJECTS 12.3–23.4 ---------- */
+  ['p0', 'p1', 'p2', 'p3'].forEach((id, i) => { const a = 12.5 + i * 2.7, el = $(id); if (t < a || t >= a + 3) return; const u = t - a;
+    const card = el.querySelector('.card'), ck = eo4(seg(u, .15, .7)); card.style.transform = `translateX(${(1 - ck) * -820}px)`;
+    card.querySelector('.ln').style.width = eo4(seg(u, .55, 1.1)) * 200 + 'px';
+    card.querySelector('h2').style.opacity = eo(seg(u, .35, .75)); card.querySelector('p').style.opacity = eo(seg(u, .6, 1.0));
+    const num = el.querySelector('.num'); num.style.transform = `translateY(${(1 - eo4(seg(u, 0, .8))) * 300 - u * 20}px)`;
+    const big = el.querySelector('.big');
+    if (big) { const k = eo4(seg(u, .05, .65)); big.style.clipPath = `inset(0 ${(1 - k) * 100}% 0 0 round 30px)`; big.querySelector('img').style.transform = `scale(${1.18 - k * .12 - u * .02})`; big.style.transform = `translateX(${(1 - k) * 120 - u * 14}px)`; }
+    el.querySelectorAll('.sm').forEach((s, j) => { const k = seg(u, .35 + j * .12, .95 + j * .12), p = back(k, 1.4);
+      s.style.transform = `translateY(${(1 - p) * 200 - u * (10 + j * 6)}px) rotate(${(1 - eo(k)) * (j % 2 ? 10 : -10) + (j % 2 ? 2 : -2)}deg) scale(${lerp(.7, 1, eo(k))})`; s.style.opacity = eo(seg(k, 0, .4)); s.querySelector('img').style.transform = `scale(${1.08 - u * .02})`; });
+    // exit: content slides left (except last one, which gets wiped)
+    const ex = ei(seg(u, 2.45, 2.95)); el.style.transform = `translateX(${-ex * 260}px)`; el.style.opacity = i < 3 ? 1 - ex : 1;
+    el.style.zIndex = 2 + i;
+  });
+  /* ---------- 5 CLIENTS 22.0–27.6 ---------- */
+  if (t >= 23.3 && t < 28.3) {
+    $('sc5').style.zIndex = 10;
+    const h = $('c_head'), hk = eo4(seg(t, 23.4, 24.0)); h.style.transform = `translateY(${(1 - hk) * -60}px) scale(${1 + (28.3 - t) * .004})`; h.style.opacity = hk;
+    LOGOS.forEach((L, k) => { const p = back(seg(t, L.d + .3, L.d + .85), 1.5), o = eo(seg(t, L.d + .3, L.d + .55));
+      const ex = ei(seg(t, 27.55 + (k % 8) * .02, 28.0 + (k % 8) * .02));
+      L.el.style.transform = `translateY(${(1 - p) * 80 - ex * 120}px) scale(${lerp(.4, 1, p) * (1 + .03 * Math.sin(t * 2 + k))})`; L.el.style.opacity = o * (1 - ex); });
+  } else $('sc5').style.zIndex = '';
+  /* ---------- 6 END 27.2–32 ---------- */
+  if (t >= 28.3) {
+    const s6 = $('sc6'); s6.style.zIndex = 12;
+    // teal flood then white reveal from centre
+    const bg = $('e_bg'); bg.style.clipPath = `circle(${(1 - eo4(seg(t, 28.50, 29.20))) * 1200}px at 960px 400px)`;
+    const mk = back(seg(t, 28.50, 29.20), 1.5); $('e_mark').style.transform = `translate(-50%,-50%) scale(${lerp(0, 1, mk)}) rotate(${lerp(-200, 0, eo4(seg(t, 28.50, 29.40)))}deg)`;
+    $('e_mark').querySelector('path').setAttribute('fill', t < 28.85 ? '#ffffff' : '#00B2A9');
+    const wk = eo4(seg(t, 29.10, 29.70)); $('e_word').style.clipPath = `inset(0 ${(1 - wk) * 50}% 0 ${(1 - wk) * 50}%)`; $('e_word').style.letterSpacing = lerp(.3, .06, wk) + 'em';
+    const gk = eo4(seg(t, 29.40, 30.00)); $('e_grp').style.opacity = gk; $('e_grp').style.transform = `translateY(${(1 - gk) * 30}px)`;
+    $('e_line').style.width = eo4(seg(t, 29.90, 30.50)) * 220 + 'px';
+    const tk = eo(seg(t, 30.10, 30.70)); $('e_tag').style.opacity = tk; $('e_tag').style.transform = `translateY(${(1 - tk) * 20}px)`;
+    const uk = eo(seg(t, 30.40, 31.00)); $('e_url').style.opacity = uk; $('e_url').style.transform = `translateY(${(1 - uk) * 20}px)`;
+    s6.style.transform = `scale(${1 + seg(t, 29.20, 34) * .035})`;
+  }
+  $('fade').style.opacity = 1 - seg(t, 0, .25) + seg(t, 33.3, 34);
+  $('fade').style.background = t > 16 ? '#fff' : '#fff';
+};
+
+/* ===================== AUDIO ===================== */
+window.buildAudio = async function (ctx) {
+  const SR = ctx.sampleRate, out = ctx.createGain(); out.gain.value = .85; out.connect(ctx.destination);
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(out);
+  const bus = ctx.createGain(); bus.connect(comp);
+  const rvLen = SR * 2.4, rv = ctx.createBuffer(2, rvLen, SR), rr = rng(3); for (let c = 0; c < 2; c++) { const d = rv.getChannelData(c); for (let i = 0; i < rvLen; i++) d[i] = (rr() * 2 - 1) * Math.pow(1 - i / rvLen, 3); }
+  const conv = ctx.createConvolver(); conv.buffer = rv; const rg = ctx.createGain(); rg.gain.value = .32; conv.connect(rg); rg.connect(comp);
+  const NB = ctx.createBuffer(1, SR * 4, SR); { const d = NB.getChannelData(0), r = rng(5); for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1; }
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const env = (g, t0, a, pk, dec) => { g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(pk, t0 + a); g.gain.exponentialRampToValueAtTime(.0001, t0 + a + dec); };
+  const osc = (type, f, t0, dur, v, a = .005, wet = true, cut = 0) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f; let n = o; if (cut) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(cut, t0); fl.frequency.exponentialRampToValueAtTime(Math.max(200, cut / 5), t0 + dur); o.connect(fl); n = fl; } n.connect(g); g.connect(bus); if (wet) g.connect(conv); env(g, t0, a, v, dur); o.start(t0); o.stop(t0 + a + dur + .05); };
+  const noise = (t0, dur, type, f, v, q = .7, wet = false) => { const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = NB; fl.type = type; fl.frequency.value = f; fl.Q.value = q; s.connect(fl); fl.connect(g); g.connect(bus); if (wet) g.connect(conv); env(g, t0, .002, v, dur); s.start(t0, (t0 * .37) % 3); s.stop(t0 + dur + .05); };
+  const swoosh = (t0, t1, f0, f1, v) => { const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = NB; s.loop = true; fl.type = 'bandpass'; fl.Q.value = 1.6; fl.frequency.setValueAtTime(f0, t0); fl.frequency.exponentialRampToValueAtTime(f1, t1); s.connect(fl); fl.connect(g); g.connect(bus); g.connect(conv); g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + (t1 - t0) * .75); g.gain.exponentialRampToValueAtTime(.0001, t1); s.start(t0); s.stop(t1 + .05); };
+  const kick = (t0, v = .8) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(160, t0); o.frequency.exponentialRampToValueAtTime(45, t0 + .12); o.connect(g); g.connect(bus); env(g, t0, .002, v, .3); o.start(t0); o.stop(t0 + .4); };
+  const clap = t0 => { for (let q = 0; q < 3; q++) noise(t0 + q * .011, .1, 'bandpass', 1400, .16, 1.1, true); };
+  const BPM = 124, B = 60 / BPM, T0 = 4.0;   // groove starts with the kinetic scene
+  // intro: sparkle + rising pad, logo "pop"
+  swoosh(.05, 1.2, 600, 5000, .08); osc('sine', mtof(88), .3, .6, .03); osc('sine', mtof(93), .45, .6, .025);
+  noise(1.25, .5, 'lowpass', 3000, .25, .6, true); osc('sine', 90, 1.25, .5, .5);
+  for (let i = 0; i < 9; i++) noise(1.35 + i * .045, .03, 'bandpass', 3000 + i * 200, .07, 2);
+  [64, 68, 71, 76].forEach((m, i) => osc('triangle', mtof(m), 1.3 + i * .05, 2.2, .03, .02));
+  swoosh(3.3, 4.05, 300, 5000, .18);
+  // chords E major-ish: E  C#m  A  B  (bright)
+  const CH = [[40, [64, 68, 71]], [37, [64, 68, 73]], [45, [64, 69, 73]], [47, [66, 71, 75]]];
+  const end = 28.3;
+  for (let bar = 0; ; bar++) { const b0 = T0 + bar * 4 * B; if (b0 >= end) break; const [root, ch] = CH[bar % 4];
+    for (let s = 0; s < 16; s++) { const tt = b0 + s * B / 4; if (tt >= end) break;
+      if (s % 4 === 0) kick(tt, .75); if (s % 8 === 4) clap(tt); if (s % 2 === 1) noise(tt, .03, 'highpass', 9000, .05);
+      if ([0, 3, 6, 8, 11, 14].includes(s)) osc('sawtooth', mtof(root), tt, .2, .12, .005, false, 700);
+      const arp = [0, 1, 2, 1]; if (s % 2 === 0) osc('square', mtof(ch[arp[(s / 2) % 4]] + 12), tt, .14, .018, .003, true, 5000); }
+    ch.forEach(m => osc('sawtooth', mtof(m), b0, 4 * B - .1, .012, .25, true, 1800)); }
+  // scene accents
+  [8.0, 12.2, 23.0].forEach(s => swoosh(s - .45, s + .3, 300, 4500, .14));
+  [12.5, 15.2, 17.9, 20.6].forEach(s => { noise(s + .15, .25, 'lowpass', 2500, .2, .6, true); osc('sine', mtof(83), s + .2, .5, .02); });
+  for (let i = 0; i < 4; i++) noise(9.0 + i * .16, .05, 'bandpass', 2500, .1, 1.5);
+  LOGOS.forEach((L, k) => noise(L.d + .35, .025, 'bandpass', 2200 + (k % 8) * 300, .07, 2));
+  // end: riser, impact, chord
+  swoosh(27.00, 28.50, 200, 6000, .2); osc('sine', 110, 28.50, 1.6, .6); noise(28.50, 1.2, 'lowpass', 2200, .35, .5, true);
+  [52, 64, 68, 71, 76, 80, 83].forEach((m, i) => osc('triangle', mtof(m), 28.60 + i * .03, 3.6, .03, .02));
+  for (let i = 0; i < 9; i++) noise(29.15 + i * .05, .03, 'bandpass', 3000 + i * 150, .06, 2);
+  osc('sine', mtof(88), 30.15, 1.4, .02); osc('sine', mtof(95), 30.22, 1.4, .014);
+};
+
+document.fonts.ready.then(() => seek(0)); seek(0);
+if (!RENDER) {
+  const st = $('stage'); $('ui').style.display = 'flex';
+  const fit = () => { const s = Math.min(innerWidth / 1920, (innerHeight - 52) / 1080); st.style.transform = `scale(${s})`; st.style.left = ((innerWidth - 1920 * s) / 2) + 'px'; st.style.top = ((innerHeight - 52 - 1080 * s) / 2) + 'px'; };
+  addEventListener('resize', fit); fit();
+  let buf, ac, src, startAt = 0, offset = 0, playing = false; const pp = $('pp'), sc = $('scrub');
+  async function play() { ac ??= new AudioContext(); if (!buf) { pp.textContent = '…'; const off = new OfflineAudioContext(2, Math.ceil(48000 * D), 48000); await buildAudio(off); buf = await off.startRendering(); } src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination); src.start(0, offset % D); startAt = ac.currentTime; playing = true; pp.textContent = 'Pause'; }
+  function pause() { if (!playing) return; offset += ac.currentTime - startAt; src.stop(); playing = false; pp.textContent = 'Play'; }
+  const now = () => playing ? (offset + ac.currentTime - startAt) % D : offset;
+  pp.onclick = () => playing ? pause() : play();
+  sc.oninput = e => { const was = playing; if (was) pause(); offset = e.target.value / 1000 * D; if (was) play(); };
+  (function loop() { const t = now(); seek(t); if (playing) sc.value = t / D * 1000; requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

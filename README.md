@@ -71,3 +71,21 @@ Then run `Build_SENSITIVE_Profile_Film.jsx` in After Effects (see `after-effects
 | 56.5–64 | 08 Activations |
 | 64–70 | 09 Clients |
 | 70–78 | End card |
+
+## Earlier projects
+
+Each folder is source only. Run its build script inside the folder to recreate the HTML page, then render it with that folder's `render.mjs`.
+
+| Folder | What it is | Build |
+| --- | --- | --- |
+| `projects/promo-video/` | First SENSITIVE GROUP promo video | `sh build.sh` |
+| `projects/3d-logo-showreel/` | 3D logo and 3D showreel (three.js, 16:9 and 9:16) | `python3 build.py`, `python3 build2.py` |
+| `projects/ae-promo/` | After Effects project builder for the promo | Run `SENSITIVE-AE-Project/Build_SENSITIVE_Promo.jsx` in After Effects |
+| `projects/website-promo/` | Website promo video (16:9) | `python3 build.py` (needs `music/track.mp3`, not committed) |
+| `projects/teal-promo/` | Teal-palette promo (16:9) | `python3 build.py` |
+| `projects/pitch-promo-9x16/` | Vertical (9:16) promo | `python3 build.py` |
+
+- `brand/logo/`: the new SENSITIVE GROUP logo (SVG: colour and reversed) and its PDF page render
+- `docs/REFERENCES.md`: reference videos saved for future projects
+
+The three.js projects use `node_modules/three` from the repo root, so run `npm install` first.

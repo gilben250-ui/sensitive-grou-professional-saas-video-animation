@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sensitive Group — Advert</title>
+<style>
+@font-face{font-family:'Bebas Neue';src:url(data:font/woff2;base64,__BEBAS__) format('woff2');font-weight:400;font-display:block}
+@font-face{font-family:'Jakarta';src:url(data:font/woff2;base64,__JAK__) format('woff2');font-weight:300 800;font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;overflow:hidden;width:100%;height:100%}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#070607;overflow:hidden;transform-origin:0 0;font-family:'Jakarta',sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+#shake{position:absolute;left:0;top:0;width:1920px;height:1080px}
+canvas.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.sc{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none}
+.b{font-family:'Bebas Neue';font-weight:400;line-height:.88;letter-spacing:.01em;white-space:nowrap}
+.c{position:absolute;left:960px;top:540px;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
+.mask{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em}
+.mask>span{display:inline-block}
+.lab{font-size:22px;font-weight:700;letter-spacing:.32em;color:#E0412A;white-space:nowrap}
+.sub{font-size:30px;font-weight:500;letter-spacing:.02em;color:rgba(255,255,255,.72);white-space:nowrap}
+.red{color:#E0412A}
+#grain{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:.07;mix-blend-mode:overlay;pointer-events:none}
+#vig{position:absolute;left:0;top:0;width:1920px;height:1080px;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 100%);pointer-events:none}
+#flash{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#fff;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.bars{position:absolute;left:0;width:1920px;background:#000;height:0}
+#ui{position:fixed;left:0;right:0;bottom:0;height:52px;background:#16161a;display:flex;align-items:center;gap:12px;padding:0 16px;font:13px system-ui;color:#ccc;z-index:10}
+#ui button{background:#C62E1F;color:#fff;border:0;border-radius:6px;padding:7px 16px;font-weight:600;cursor:pointer}
+#ui input{flex:1}
+</style>
+</head>
+<body>
+<div id="stage"><div id="shake">
+  <canvas id="bg" class="full" width="1920" height="1080"></canvas>
+
+  <!-- 0 cold open -->
+  <div class="sc" id="s_open">
+    <div class="c lab" id="openLab" style="color:rgba(255,255,255,.55);font-size:20px">KIGALI &nbsp;·&nbsp; RWANDA</div>
+  </div>
+  <!-- 1 every stage / screen / street -->
+  <div class="sc" id="s_every">
+    <div class="c b" id="ev0" style="font-size:250px">EVERY <span class="red">STAGE.</span></div>
+    <div class="c b" id="ev1" style="font-size:250px">EVERY <span class="red">SCREEN.</span></div>
+    <div class="c b" id="ev2" style="font-size:250px">EVERY <span class="red">STREET.</span></div>
+    <div class="c b" id="ev3" style="font-size:200px">NEEDS A STORY.</div>
+    <div id="ev3bar" style="position:absolute;left:960px;top:650px;height:14px;background:#E0412A;width:0;transform:translateX(-50%)"></div>
+  </div>
+  <!-- 2 wordmark -->
+  <div class="sc" id="s_wm">
+    <div class="c lab" id="wmWe" style="top:330px;color:rgba(255,255,255,.7)">WE ARE</div>
+    <div class="c" id="wm" style="top:520px">
+      <div id="wmTop" style="font-size:190px;font-weight:800;letter-spacing:.03em;line-height:1">SENSITIVE</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:34px;margin-top:14px">
+        <i id="wmL" style="display:block;height:8px;width:300px;background:#E0412A;transform-origin:100% 50%"></i>
+        <span id="wmG" style="font-size:104px;font-weight:300;letter-spacing:.16em;line-height:1">GROUP</span>
+        <i id="wmR" style="display:block;height:8px;width:300px;background:#E0412A;transform-origin:0 50%"></i>
+      </div>
+    </div>
+    <div class="c sub" id="wmSub" style="top:800px;font-size:26px;letter-spacing:.24em;font-weight:600">COMMUNICATION &nbsp;·&nbsp; PCO &nbsp;·&nbsp; EVENT MANAGEMENT</div>
+  </div>
+  <!-- 3 services montage -->
+  <div class="sc" id="s_serv"><div class="c b" id="servWord" style="font-size:270px"></div><div class="c lab" id="servLab" style="top:760px"></div></div>
+  <!-- 4 proof cards -->
+  <div class="sc" id="s_proof">
+    <div style="position:absolute;left:150px;top:300px;width:1300px">
+      <div class="lab" id="pLab"></div>
+      <div class="b" id="pTitle" style="font-size:168px;margin-top:26px;white-space:normal;line-height:.9"></div>
+      <div id="pBar" style="height:10px;background:#E0412A;width:0;margin-top:34px"></div>
+      <div class="sub" id="pSub" style="margin-top:30px"></div>
+    </div>
+    <div class="b" id="pNum" style="position:absolute;right:120px;bottom:90px;font-size:150px;color:rgba(255,255,255,.08)"></div>
+  </div>
+  <!-- 5 numbers -->
+  <div class="sc" id="s_num">
+    <div class="c" id="n1" style="top:500px"><div class="b" style="font-size:330px"><span id="n1v">0</span><span class="red">+</span></div><div class="lab" style="margin-top:24px;font-size:28px">RETAIL TOUCHPOINTS ACROSS RWANDA</div></div>
+    <div class="c" id="n2" style="top:520px"><div class="b" style="font-size:330px">360<span class="red">°</span></div><div class="lab" style="margin-top:24px;font-size:28px">DISTRIBUTION &nbsp;·&nbsp; ATL &nbsp;·&nbsp; BTL</div></div>
+  </div>
+  <!-- 6 strengths -->
+  <div class="sc" id="s_str">
+    <div style="position:absolute;left:150px;top:205px">
+      <div class="lab" id="strLab">OUR STRENGTH</div>
+      <div class="b" id="st0" style="font-size:190px;margin-top:30px">STORYTELLING.</div>
+      <div class="b" id="st1" style="font-size:190px">STRATEGIC THINKING.</div>
+      <div class="b red" id="st2" style="font-size:190px">CONSISTENT DELIVERY.</div>
+    </div>
+  </div>
+  <!-- 7 vision -->
+  <div class="sc" id="s_vis">
+    <div class="c" style="top:510px">
+      <div class="lab" id="visLab">OUR VISION</div>
+      <div class="b" id="vis1" style="font-size:150px;margin-top:34px">AFRICA'S MOST <span class="red">FORMIDABLE</span></div>
+      <div class="b" id="vis2" style="font-size:150px">COMMUNICATIONS &amp; EVENTS</div>
+      <div class="b" id="vis3" style="font-size:150px">AGENCY NETWORK.</div>
+    </div>
+  </div>
+  <!-- 8 end -->
+  <div class="sc" id="s_end">
+    <div class="c" id="eWm" style="top:480px">
+      <div style="font-size:150px;font-weight:800;letter-spacing:.03em;line-height:1">SENSITIVE</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:28px;margin-top:12px">
+        <i id="eL" style="display:block;height:6px;width:240px;background:#E0412A;transform-origin:100% 50%"></i>
+        <span style="font-size:82px;font-weight:300;letter-spacing:.16em;line-height:1">GROUP</span>
+        <i id="eR" style="display:block;height:6px;width:240px;background:#E0412A;transform-origin:0 50%"></i>
+      </div>
+    </div>
+    <div class="c b" id="eTag" style="top:745px;font-size:70px;letter-spacing:.06em">IMPACTFUL <span class="red">SOLUTIONS.</span></div>
+    <div class="c" id="eUrl" style="top:850px;font-size:28px;font-weight:600;letter-spacing:.08em;color:rgba(255,255,255,.8)">www.sensitive.co.rw</div>
+  </div>
+
+  <div class="bars" id="barT" style="top:0"></div><div class="bars" id="barB" style="bottom:0"></div>
+  <canvas id="grain" width="960" height="540"></canvas>
+  <div id="vig"></div>
+  <div id="flash"></div>
+</div></div>
+<div id="ui"><button id="pp">Play</button><input id="scrub" type="range" min="0" max="1000" value="0"><span id="tc">0.00</span></div>
+<script>
+/* ===================== BEAT SHEET — 120 BPM (beat 0.5 s, bar 2 s) =====================
+ 0.0  Cold open: black, embers, circuit traces race to centre, "KIGALI · RWANDA"   | drone, riser
+ 3.6  Red light-slice across frame                                                 | reverse swell
+ 4.0  HIT  EVERY STAGE.   (stage light beams)                                      | impact
+ 5.0  HIT  EVERY SCREEN.  (LED wall)                                               | impact
+ 6.0  HIT  EVERY STREET.  (road rushing)                                           | impact
+ 7.0  HIT  NEEDS A STORY. red bar draws                                            | impact, 1-beat gap
+ 8.0  BIG  WE ARE — SENSITIVE GROUP (silk gradient + embers)                        | big hit, groove starts
+12.0  Services montage one word per beat (8 words)                                 | kick 4/4, hats
+16.0  Proof 01 UCI Road World Championships 2025 — speed lines                     | hit, whoosh
+18.5  Proof 02 African Caucus 2025 — concentric rings                              | hit, whoosh
+21.0  Proof 03 Kigali International Peace Marathon — running track                 | hit, whoosh
+23.5  Proof 04 Sensitive PMC Golf League — ball arc                                | hit, whoosh
+26.0  10,000+ retail touchpoints (count-up, dot field)                             | hit, ticks
+28.0  360° integration (rotating ring)                                             | hit
+30.0  STORYTELLING. / 31 STRATEGIC THINKING. / 32 CONSISTENT DELIVERY.             | hits on bars
+33.5  drop to silence (half beat)                                                  |
+34.0  Vision: Africa's most formidable communications & events agency network      | pad, riser
+37.0  BIG  End card: SENSITIVE GROUP / IMPACTFUL SOLUTIONS. / www.sensitive.co.rw  | final hit, ring out
+40.0  end
+======================================================================================= */
+window.VIDEO = { w: 1920, h: 1080, duration: 40 };
+const RENDER = location.search.includes('render');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const easeOut = x => (x = clamp(x), 1 - Math.pow(1 - x, 3));
+const expo = x => (x = clamp(x), x === 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const rng = s => () => (s = (s + 0x6D2B79F5) | 0, s = Math.imul(s ^ (s >>> 15), 1 | s), s ^= s + Math.imul(s ^ (s >>> 7), 61 | s), ((s ^ (s >>> 14)) >>> 0) / 4294967296);
+const $ = id => document.getElementById(id);
+const RED = '#E0412A';
+
+const HITS = [4, 5, 6, 7, 8, 12, 16, 18.5, 21, 23.5, 26, 28, 30, 31, 32, 34, 37];
+const BIG = [8, 37];
+const SC = { open: [0, 4], every: [4, 8], wm: [8, 12], serv: [12, 16], proof: [16, 26], num: [26, 30], str: [30, 34], vis: [34, 37], end: [37, 40] };
+const SERV = [['CONFERENCES', 'PCO'], ['PRODUCT LAUNCHES', 'EVENTS'], ['SPORTS', 'EVENTS'], ['BOARD MEETINGS', 'PCO'], ['ATL', 'ADVERTISING'], ['BTL', 'MARKETING'], ['DIGITAL', 'SOCIAL · SEARCH · INFLUENCE'], ['DISTRIBUTION', 'NATIONWIDE']];
+const PROOF = [
+  ['PROJECT 01 — SPORTS', 'UCI ROAD WORLD CHAMPIONSHIPS 2025', 'Kigali — the first African city to host the Worlds.'],
+  ['PROJECT 02 — CONFERENCE', 'AFRICAN CAUCUS 2025', 'Bangui — IMF &amp; World Bank Group African Governors.'],
+  ['PROJECT 03 — SPORTS', 'KIGALI INTERNATIONAL PEACE MARATHON', 'Kigali — 8 June 2025.'],
+  ['PROJECT 04 — PARTNERSHIP', 'SENSITIVE PMC GOLF LEAGUE', 'Regional golf, plus S Magazine.']];
+
+function show(id, t) { const [a, b] = SC[id], on = t >= a && t < b; $('s_' + id).style.display = on ? 'block' : 'none'; return on ? t - a : -1; }
+// punchy entrance: scale down from big + blur, tiny hold
+function slam(el, u, k = 1.35) { const p = expo(seg(u, 0, 0.28)); el.style.opacity = clamp(u / 0.06); el.style.transform = `translate(-50%,-50%) scale(${lerp(k, 1, p) * (1 + 0.025 * u)})`; el.style.filter = p < 0.98 ? `blur(${(1 - p) * 14}px)` : 'none'; }
+function rise(el, u, d = 60) { const p = easeOut(seg(u, 0, 0.45)); el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * d}px)`; }
+
+/* ---------- canvas visuals ---------- */
+const cv = $('bg'), cx = cv.getContext('2d');
+const EMB = (() => { const r = rng(3); return Array.from({ length: 140 }, () => ({ x: r() * 1920, y: r() * 1080, v: 30 + r() * 90, s: 1 + r() * 3.2, ph: r() * 6.28, w: 10 + r() * 40, a: .3 + r() * .7 })); })();
+function embers(t, k = 1) {
+  cx.save(); cx.globalCompositeOperation = 'lighter';
+  for (const e of EMB) {
+    const y = ((e.y - e.v * t) % 1180 + 1180) % 1180 - 50, x = e.x + Math.sin(t * 1.2 + e.ph) * e.w;
+    const fl = .6 + .4 * Math.sin(t * 7 + e.ph * 3);
+    const g = cx.createRadialGradient(x, y, 0, x, y, e.s * 4);
+    g.addColorStop(0, `rgba(255,150,80,${e.a * fl * k})`); g.addColorStop(1, 'rgba(255,60,20,0)');
+    cx.fillStyle = g; cx.fillRect(x - e.s * 4, y - e.s * 4, e.s * 8, e.s * 8);
+  }
+  cx.restore();
+}
+const TRACES = (() => {
+  const r = rng(21), out = [];
+  for (let i = 0; i < 30; i++) {
+    const side = i % 4; let x, y;
+    if (side === 0) { x = 0; y = r() * 1080; } else if (side === 1) { x = 1920; y = r() * 1080; } else if (side === 2) { x = r() * 1920; y = 0; } else { x = r() * 1920; y = 1080; }
+    const pts = [[x, y]];
+    for (let s = 0; s < 5; s++) { const tx = lerp(x, 960 + (r() - .5) * 300, .45), ty = lerp(y, 540 + (r() - .5) * 200, .45); if (s % 2 === 0) x = tx; else y = ty; pts.push([x, y]); }
+    let L = 0; for (let k = 1; k < pts.length; k++) L += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+    out.push({ pts, L, d: r() * 0.8 });
+  }
+  return out;
+})();
+function traces(t, a, b) {
+  cx.save(); cx.lineWidth = 2; cx.lineCap = 'round'; cx.lineJoin = 'round';
+  for (const tr of TRACES) {
+    const p = easeOut(seg(t, a + tr.d, b)) * tr.L; let acc = 0, head = null;
+    cx.strokeStyle = 'rgba(224,65,42,.55)'; cx.beginPath(); cx.moveTo(...tr.pts[0]);
+    for (let k = 1; k < tr.pts.length; k++) {
+      const [x0, y0] = tr.pts[k - 1], [x1, y1] = tr.pts[k], l = Math.hypot(x1 - x0, y1 - y0);
+      if (acc + l >= p) { const f = (p - acc) / l; head = [lerp(x0, x1, f), lerp(y0, y1, f)]; cx.lineTo(...head); break; }
+      cx.lineTo(x1, y1); acc += l; head = [x1, y1];
+    }
+    cx.stroke();
+    if (head && p > 0) { const g = cx.createRadialGradient(head[0], head[1], 0, head[0], head[1], 14); g.addColorStop(0, 'rgba(255,190,140,.95)'); g.addColorStop(1, 'rgba(255,80,40,0)'); cx.fillStyle = g; cx.fillRect(head[0] - 14, head[1] - 14, 28, 28); }
+  }
+  cx.restore();
+}
+function beams(t, k = 1) {
+  cx.save(); cx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 9; i++) {
+    const fx = 180 + i * 195, ang = Math.sin(t * 1.4 + i * 1.3) * 0.35, len = 1300, w = 150;
+    const ex = fx + Math.sin(ang) * len, ey = Math.cos(ang) * len;
+    const g = cx.createLinearGradient(fx, 0, ex, ey);
+    const col = i % 2 ? '255,90,50' : '255,190,140';
+    g.addColorStop(0, `rgba(${col},${.32 * k})`); g.addColorStop(1, `rgba(${col},0)`);
+    cx.fillStyle = g; cx.beginPath(); cx.moveTo(fx - 8, 0); cx.lineTo(fx + 8, 0);
+    cx.lineTo(ex + w * Math.cos(ang), ey - w * Math.sin(ang)); cx.lineTo(ex - w * Math.cos(ang), ey + w * Math.sin(ang)); cx.closePath(); cx.fill();
+    cx.fillStyle = `rgba(255,220,190,${.9 * k})`; cx.beginPath(); cx.arc(fx, 6, 7, 0, 6.28); cx.fill();
+  }
+  cx.restore();
+}
+function ledWall(t) {
+  const r = rng(8), cols = 24, rows = 12, W = 1920 / cols, H = 1080 / rows;
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const v = .5 + .5 * Math.sin(i * .55 + j * .4 - t * 6 + r() * 2);
+    cx.fillStyle = `rgba(${Math.round(120 + v * 110)},${Math.round(25 + v * 40)},${Math.round(18 + v * 20)},${.22 + v * .28})`;
+    cx.fillRect(i * W + 3, j * H + 3, W - 6, H - 6);
+  }
+}
+function road(t) {
+  cx.save(); cx.strokeStyle = 'rgba(255,255,255,.22)'; cx.lineWidth = 3;
+  const vx = 960, vy = 470;
+  for (let i = -8; i <= 8; i++) { cx.beginPath(); cx.moveTo(vx, vy); cx.lineTo(vx + i * 420, 1080); cx.stroke(); }
+  cx.strokeStyle = 'rgba(224,65,42,.9)'; cx.lineWidth = 6;
+  for (let k = 0; k < 14; k++) { const z = ((k / 14 + t * 1.6) % 1), p = z * z, y0 = vy + p * 610, y1 = vy + Math.min(1, (z + .03) ** 2) * 610; cx.beginPath(); cx.moveTo(vx, y0); cx.lineTo(vx, y1); cx.stroke(); }
+  for (let k = 0; k < 10; k++) { const z = ((k / 10 + t * 1.2) % 1), y = vy + z * z * 610; cx.strokeStyle = `rgba(255,255,255,${.12 * z})`; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(0, y); cx.lineTo(1920, y); cx.stroke(); }
+  cx.restore();
+}
+function silk(t, k = 1) {
+  const g = cx.createLinearGradient(0, 1080, 1920, 0);
+  g.addColorStop(0, '#0B0809'); g.addColorStop(.5, '#2A0B09'); g.addColorStop(1, '#8A1B12');
+  cx.globalAlpha = k; cx.fillStyle = g; cx.fillRect(0, 0, 1920, 1080);
+  cx.save(); cx.translate(960, 540); cx.rotate(-.5);
+  for (let i = 0; i < 6; i++) { const span = 3000, d = ((i * 540 + t * (40 + i * 9)) % span) - span / 2, w = 260 + i * 50, lg = cx.createLinearGradient(0, d - w, 0, d + w); lg.addColorStop(0, 'rgba(255,120,70,0)'); lg.addColorStop(.5, `rgba(255,120,70,${.07 + (i % 3) * .02})`); lg.addColorStop(1, 'rgba(255,120,70,0)'); cx.fillStyle = lg; cx.fillRect(-2200, d - w, 4400, w * 2); }
+  cx.restore(); cx.globalAlpha = 1;
+}
+function speed(t, u) {
+  const r = rng(77);
+  cx.save(); cx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 70; i++) { const y = r() * 1080, sp = 900 + r() * 2600, len = 120 + r() * 500, x = 1920 - ((r() * 3000 + u * sp) % 3000); const g = cx.createLinearGradient(x, 0, x + len, 0); const c = i % 5 === 0 ? '224,65,42' : '255,255,255'; g.addColorStop(0, `rgba(${c},0)`); g.addColorStop(1, `rgba(${c},${.1 + r() * .3})`); cx.fillStyle = g; cx.fillRect(x, y, len, i % 5 === 0 ? 4 : 2); }
+  cx.restore();
+}
+function rings(u) {
+  cx.save(); const ox = 1480, oy = 540;
+  for (let i = 0; i < 16; i++) { const R = ((i * 70 + u * 90) % 1120); cx.strokeStyle = `rgba(224,65,42,${.6 * (1 - R / 1120)})`; cx.lineWidth = 3; cx.beginPath(); cx.arc(ox, oy, R, 0, 6.283); cx.stroke(); }
+  const g = cx.createRadialGradient(ox, oy, 0, ox, oy, 120); g.addColorStop(0, 'rgba(255,200,90,.55)'); g.addColorStop(1, 'rgba(255,120,40,0)'); cx.fillStyle = g; cx.fillRect(ox - 120, oy - 120, 240, 240);
+  cx.restore();
+}
+function track(u) {
+  cx.save(); cx.translate(1450, 1150);
+  for (let l = 0; l < 7; l++) { const R = 420 + l * 85; cx.strokeStyle = 'rgba(255,255,255,.16)'; cx.lineWidth = 3; cx.beginPath(); cx.arc(0, 0, R, Math.PI, 2 * Math.PI); cx.stroke(); }
+  for (let l = 0; l < 6; l++) { const R = 462 + l * 85, a = Math.PI + ((u * (0.5 + l * .07) + l * .13) % 1) * Math.PI; cx.strokeStyle = l === 2 ? RED : 'rgba(224,65,42,.45)'; cx.lineWidth = l === 2 ? 10 : 6; cx.lineCap = 'round'; cx.beginPath(); cx.arc(0, 0, R, a - .18, a); cx.stroke(); }
+  cx.restore();
+}
+function golf(u) {
+  cx.save(); const x0 = 1000, y0 = 900, x1 = 1780, H = 640, p = easeOut(seg(u, .2, 1.8));
+  cx.setLineDash([2, 14]); cx.lineCap = 'round'; cx.strokeStyle = 'rgba(255,255,255,.5)'; cx.lineWidth = 5; cx.beginPath();
+  let bx = x0, by = y0;
+  for (let k = 0; k <= 60 * p; k++) { const s = k / 60, x = lerp(x0, x1, s), y = y0 - H * 4 * s * (1 - s) * (1 - .25 * s) + 140 * s; k ? cx.lineTo(x, y) : cx.moveTo(x, y); bx = x; by = y; }
+  cx.stroke(); cx.setLineDash([]);
+  cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(bx, by, 14, 0, 6.28); cx.fill();
+  cx.strokeStyle = 'rgba(255,255,255,.6)'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(x1 + 20, 1040); cx.lineTo(x1 + 20, 860); cx.stroke();
+  cx.fillStyle = RED; cx.beginPath(); cx.moveTo(x1 + 20, 860); cx.lineTo(x1 + 110, 890); cx.lineTo(x1 + 20, 920); cx.fill();
+  cx.strokeStyle = 'rgba(255,255,255,.18)'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(700, 1040); cx.lineTo(1920, 1040); cx.stroke();
+  cx.restore();
+}
+const DOTS = (() => { const r = rng(5), a = []; for (let y = 20; y < 1080; y += 34) for (let x = 20; x < 1920; x += 34) a.push([x, y, r()]); return a; })();
+function dotField(u) { const lit = easeOut(seg(u, .1, 1.4)); for (const [x, y, r] of DOTS) { const d = Math.hypot((x - 960) / 960, (y - 520) / 540); if (d < .55) continue; const on = r < lit * .5; cx.fillStyle = on ? `rgba(224,65,42,${.85})` : 'rgba(255,255,255,.08)'; cx.beginPath(); cx.arc(x, y, on ? 3.4 : 2, 0, 6.28); cx.fill(); } }
+function ring360(u) { cx.save(); cx.translate(960, 470); cx.rotate(u * 1.4); for (let i = 0; i < 3; i++) { cx.strokeStyle = i === 0 ? RED : `rgba(255,255,255,${.25 - i * .07})`; cx.lineWidth = i === 0 ? 10 : 4; cx.beginPath(); cx.arc(0, 0, 430 + i * 50, i * 2.1, i * 2.1 + 4.2); cx.stroke(); } cx.restore(); }
+function sweep(u) { const x = -400 + ((u * 900) % 2800); const g = cx.createLinearGradient(x - 300, 0, x + 300, 0); g.addColorStop(0, 'rgba(224,65,42,0)'); g.addColorStop(.5, 'rgba(224,65,42,.16)'); g.addColorStop(1, 'rgba(224,65,42,0)'); cx.fillStyle = g; cx.fillRect(0, 0, 1920, 1080); }
+function sunrise(u) { const r = 700 + u * 60; const g = cx.createRadialGradient(960, 1250, 100, 960, 1250, r + 500); g.addColorStop(0, 'rgba(255,140,70,.55)'); g.addColorStop(.35, 'rgba(200,45,25,.35)'); g.addColorStop(1, 'rgba(10,6,7,0)'); cx.fillStyle = g; cx.fillRect(0, 0, 1920, 1080); }
+
+function drawBG(t) {
+  cx.globalCompositeOperation = 'source-over'; cx.fillStyle = '#070607'; cx.fillRect(0, 0, 1920, 1080);
+  if (t < 4) { traces(t, 0.4, 3.4); embers(t, seg(t, 0, 1.5) * .8);
+    const s = seg(t, 3.45, 3.95); if (s > 0 && s < 1) { const x = lerp(-200, 2120, easeOut(s)); const g = cx.createLinearGradient(x - 900, 0, x, 0); g.addColorStop(0, 'rgba(224,65,42,0)'); g.addColorStop(1, 'rgba(255,170,120,1)'); cx.fillStyle = g; cx.fillRect(x - 900, 537, 900, 6); } }
+  else if (t < 8) { const u = t - 4; if (u < 1) beams(t); else if (u < 2) ledWall(t); else if (u < 3) road(t); else { embers(t, .6); } }
+  else if (t < 12) { silk(t, seg(t, 8, 8.4)); embers(t, .9); }
+  else if (t < 16) { const i = Math.floor((t - 12) * 2); if (i % 2 === 0) beams(t, .55); else ledWall(t); }
+  else if (t < 26) { const i = Math.floor((t - 16) / 2.5), u = t - 16 - i * 2.5; [speed, rings, track, golf][i](i ? u : t, u); }
+  else if (t < 28) dotField(t - 26);
+  else if (t < 30) ring360(t - 28);
+  else if (t < 34) { sweep(t - 30); embers(t, .4); }
+  else if (t < 37) { sunrise(t - 34); embers(t, .7); }
+  else { silk(t, 1); embers(t, .8); }
+}
+
+/* ---------- grain (seeded, 4 variants) ---------- */
+const GR = [0, 1, 2, 3].map(k => { const c = document.createElement('canvas'); c.width = 960; c.height = 540; const g = c.getContext('2d'), d = g.createImageData(960, 540), r = rng(100 + k); for (let i = 0; i < d.data.length; i += 4) { const v = r() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return c; });
+const gctx = $('grain').getContext('2d');
+
+/* ---------- scenes ---------- */
+function seekScenes(t) {
+  let u;
+  if ((u = show('open', t)) >= 0) { const l = $('openLab'); l.style.opacity = seg(u, .8, 1.4) * (1 - seg(u, 3.2, 3.5)); l.style.letterSpacing = lerp(.5, .32, easeOut(seg(u, .8, 3))) + 'em'; }
+  if ((u = show('every', t)) >= 0) {
+    for (let i = 0; i < 4; i++) { const e = $('ev' + i), on = u >= i && u < i + 1; e.style.display = on ? 'block' : 'none'; if (on) slam(e, u - i, i === 3 ? 1.2 : 1.35); }
+    $('ev3bar').style.width = (u >= 3 ? 1180 * expo(seg(u, 3.2, 3.6)) : 0) + 'px';
+  }
+  if ((u = show('wm', t)) >= 0) {
+    const we = $('wmWe'); we.style.opacity = seg(u, 0, .15) * (1 - seg(u, .9, 1.1)); we.style.transform = `translate(-50%,-50%) translateY(${(1 - easeOut(seg(u, 0, .4))) * 20}px)`;
+    const wm = $('wm'), p = expo(seg(u, .5, 1.0)); wm.style.opacity = clamp((u - .5) / .08); wm.style.transform = `translate(-50%,-50%) scale(${lerp(1.5, 1, p) * (1 + .02 * u)})`; wm.style.filter = p < .98 ? `blur(${(1 - p) * 16}px)` : 'none';
+    $('wmTop').style.letterSpacing = lerp(.25, .03, p) + 'em';
+    const lk = expo(seg(u, 1.0, 1.5)); $('wmL').style.transform = $('wmR').style.transform = `scaleX(${lk})`;
+    const s = $('wmSub'), sk = easeOut(seg(u, 1.5, 2.1)); s.style.opacity = sk; s.style.transform = `translate(-50%,-50%) translateY(${(1 - sk) * 20}px)`;
+  }
+  if ((u = show('serv', t)) >= 0) {
+    const i = Math.min(7, Math.floor(u * 2)), uu = u - i * .5, w = $('servWord'), l = $('servLab');
+    w.textContent = SERV[i][0]; w.style.color = i % 2 ? RED : '#fff'; slam(w, uu, 1.18);
+    l.textContent = SERV[i][1]; l.style.opacity = seg(uu, .05, .15); l.style.color = i % 2 ? '#fff' : RED;
+    l.style.transform = 'translate(-50%,-50%)';
+  }
+  if ((u = show('proof', t)) >= 0) {
+    const i = Math.min(3, Math.floor(u / 2.5)), uu = u - i * 2.5, P = PROOF[i];
+    $('pLab').textContent = P[0]; $('pTitle').textContent = P[1]; $('pSub').innerHTML = P[2]; $('pNum').textContent = '0' + (i + 1);
+    rise($('pLab'), uu - .05, 20);
+    const tt = $('pTitle'), p = expo(seg(uu, 0, .35)); tt.style.opacity = clamp(uu / .06); tt.style.transform = `translateX(${(1 - p) * -120}px) scale(${1 + .02 * uu})`; tt.style.transformOrigin = '0 50%'; tt.style.filter = p < .98 ? `blur(${(1 - p) * 12}px)` : 'none';
+    $('pBar').style.width = 520 * expo(seg(uu, .3, .7)) + 'px';
+    rise($('pSub'), uu - .55, 24);
+    const n = $('pNum'); n.style.opacity = easeOut(seg(uu, .2, .7)); n.style.transform = `translateY(${(1 - easeOut(seg(uu, .2, .9))) * 40}px)`;
+    const out = 1 - seg(uu, 2.38, 2.5); $('s_proof').style.opacity = out;
+  }
+  if ((u = show('num', t)) >= 0) {
+    const a = u < 2, e1 = $('n1'), e2 = $('n2');
+    e1.style.display = a ? 'block' : 'none'; e2.style.display = a ? 'none' : 'block';
+    if (a) { slam(e1, u, 1.2); $('n1v').textContent = Math.round(10000 * easeOut(seg(u, 0, 1.2))).toLocaleString('en-US'); }
+    else slam(e2, u - 2, 1.2);
+  }
+  if ((u = show('str', t)) >= 0) {
+    rise($('strLab'), u, 20);
+    for (let i = 0; i < 3; i++) { const e = $('st' + i), p = expo(seg(u, i, i + .3)); e.style.opacity = clamp((u - i) / .06); e.style.transform = `translateX(${(1 - p) * 160}px)`; e.style.filter = p < .98 ? `blur(${(1 - p) * 12}px)` : 'none'; }
+    $('s_str').style.opacity = 1 - seg(u, 3.4, 3.5);
+  }
+  if ((u = show('vis', t)) >= 0) {
+    rise($('visLab'), u, 20);
+    ['vis1', 'vis2', 'vis3'].forEach((id, i) => { const e = $(id), p = easeOut(seg(u, .2 + i * .25, .8 + i * .25)); e.style.opacity = p; e.style.transform = `translateY(${(1 - p) * 50}px)`; e.style.filter = p < .98 ? `blur(${(1 - p) * 10}px)` : 'none'; });
+    $('s_vis').style.transform = `scale(${1 + u * .015})`;
+  }
+  if ((u = show('end', t)) >= 0) {
+    const w = $('eWm'), p = expo(seg(u, 0, .45)); w.style.opacity = clamp(u / .06); w.style.transform = `translate(-50%,-50%) scale(${lerp(1.4, 1, p) * (1 + .015 * u)})`; w.style.filter = p < .98 ? `blur(${(1 - p) * 16}px)` : 'none';
+    const lk = expo(seg(u, .4, .9)); $('eL').style.transform = $('eR').style.transform = `scaleX(${lk})`;
+    ['eTag', 'eUrl'].forEach((id, i) => { const e = $(id), k = easeOut(seg(u, .9 + i * .35, 1.5 + i * .35)); e.style.opacity = k; e.style.transform = `translate(-50%,-50%) translateY(${(1 - k) * 24}px)`; });
+    $('shake').style.opacity = 1 - seg(t, 39.3, 40);
+  } else $('shake').style.opacity = 1;
+}
+
+window.seek = function (t) {
+  t = clamp(t, 0, VIDEO.duration - 1e-6);
+  drawBG(t); seekScenes(t);
+  // impact: shake + flash
+  let sh = 0, fl = 0;
+  for (const h of HITS) { const d = t - h; if (d >= 0 && d < .5) { const big = BIG.includes(h) ? 1.8 : 1; sh += big * 14 * Math.exp(-d * 11); fl = Math.max(fl, (BIG.includes(h) ? .5 : .18) * Math.exp(-d * 16)); } }
+  const r = rng(Math.floor(t * 60) + 9);
+  $('shake').style.transform = sh > .3 ? `translate(${(r() - .5) * sh}px,${(r() - .5) * sh}px)` : 'none';
+  $('flash').style.opacity = fl;
+  // letterbox in during cold open, out at wordmark
+  const bh = 110 * (seg(t, 0, .8) * (1 - seg(t, 7.6, 8.0)) + seg(t, 33.6, 34) * (1 - seg(t, 36.7, 37)));
+  $('barT').style.height = $('barB').style.height = bh + 'px';
+  gctx.drawImage(GR[Math.floor(t * 24) % 4], 0, 0);
+};
+
+/* ===================== AUDIO ===================== */
+window.buildAudio = async function (ctx) {
+  const SR = ctx.sampleRate;
+  const out = ctx.createGain(); out.gain.value = .75; out.connect(ctx.destination);
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 4; comp.connect(out);
+  const bus = ctx.createGain(); bus.connect(comp);
+  const rvLen = SR * 2.8, rv = ctx.createBuffer(2, rvLen, SR), rr = rng(13);
+  for (let c = 0; c < 2; c++) { const d = rv.getChannelData(c); for (let i = 0; i < rvLen; i++) d[i] = (rr() * 2 - 1) * Math.pow(1 - i / rvLen, 2.6); }
+  const conv = ctx.createConvolver(); conv.buffer = rv; const rvG = ctx.createGain(); rvG.gain.value = .35; conv.connect(rvG); rvG.connect(comp);
+  const NB = ctx.createBuffer(1, SR * 3, SR); { const d = NB.getChannelData(0), r = rng(4); for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1; }
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const env = (g, t0, a, pk, dec) => { g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(pk, t0 + a); g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + dec); };
+  function osc(type, f, t0, dur, v, dest = bus, a = .005) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f; o.connect(g); g.connect(dest); env(g, t0, a, v, dur); o.start(t0); o.stop(t0 + a + dur + .05); return o; }
+  function noise(t0, dur, type, f, v, q = .7, dest = bus) { const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = NB; fl.type = type; fl.frequency.value = f; fl.Q.value = q; s.connect(fl); fl.connect(g); g.connect(dest); env(g, t0, .002, v, dur); s.start(t0, (t0 * .61) % 2); s.stop(t0 + dur + .05); return fl; }
+  function kick(t0, v = .9) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t0); o.frequency.exponentialRampToValueAtTime(40, t0 + .14); o.connect(g); g.connect(bus); env(g, t0, .003, v, .35); o.start(t0); o.stop(t0 + .45); noise(t0, .02, 'highpass', 3000, .15); }
+  function impact(t0, big = false) {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(big ? 90 : 110, t0); o.frequency.exponentialRampToValueAtTime(32, t0 + (big ? 1.2 : .6)); o.connect(g); g.connect(bus); env(g, t0, .004, big ? 1 : .8, big ? 2.2 : 1.0); o.start(t0); o.stop(t0 + 2.5);
+    const n = noise(t0, big ? 1.4 : .6, 'lowpass', 2400, big ? .5 : .35, .5); n.connect(conv);
+    noise(t0, .08, 'bandpass', 1200, .4, 1);
+    if (big) [45, 52, 57, 64].forEach(m => { const s = osc('sawtooth', mtof(m), t0, 3.5, .03, bus, .01); });
+  }
+  function riser(t0, t1, v = .18) { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = NB; s.loop = true; f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(300, t0); f.frequency.exponentialRampToValueAtTime(6000, t1); s.connect(f); f.connect(g); g.connect(bus); g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t1 - .02); g.gain.linearRampToValueAtTime(.0001, t1 + .02); s.start(t0); s.stop(t1 + .1); }
+  function whoosh(t0, v = .2) { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = NB; f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(500, t0); f.frequency.exponentialRampToValueAtTime(4000, t0 + .25); f.frequency.exponentialRampToValueAtTime(400, t0 + .6); s.connect(f); f.connect(g); g.connect(bus); g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + .2); g.gain.exponentialRampToValueAtTime(.0001, t0 + .65); s.start(t0, .5); s.stop(t0 + .7); }
+  function drone(t0, t1, notes, v = .05) { notes.forEach(m => [-8, 8].forEach(dt => { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = dt; f.type = 'lowpass'; f.frequency.setValueAtTime(200, t0); f.frequency.linearRampToValueAtTime(1400, t1); o.connect(f); f.connect(g); g.connect(bus); g.connect(conv); g.gain.setValueAtTime(.0001, t0); g.gain.linearRampToValueAtTime(v, t0 + 1); g.gain.setValueAtTime(v, t1 - .2); g.gain.linearRampToValueAtTime(.0001, t1); o.start(t0); o.stop(t1 + .1); })); }
+  // cold open
+  drone(0, 4, [33, 40, 45], .045); riser(2.2, 4.0, .16);
+  // trace pings
+  const pr = rng(31); for (let i = 0; i < 10; i++) osc('sine', mtof(81 + Math.floor(pr() * 5) * 2), .5 + i * .28, .25, .02);
+  // impacts
+  HITS.forEach(h => impact(h, BIG.includes(h)));
+  [16, 18.5, 21, 23.5].forEach(h => whoosh(h - .18, .16));
+  [11.6, 15.6, 25.6, 29.6].forEach(h => riser(h - 1.4, h + .4, .1));
+  riser(34.2, 37, .2);
+  // groove (Am F C G) 8 -> 33.5
+  const BEAT = .5, CH = [[45, [57, 60, 64]], [41, [57, 60, 65]], [36, [55, 60, 64]], [43, [55, 59, 62]]];
+  for (let bar = 0; bar < 13; bar++) {
+    const t0 = 8 + bar * 2; const [root, ch] = CH[bar % 4];
+    for (let e = 0; e < 8; e++) { const tt = t0 + e * .25; if (tt >= 33.5) break;
+      const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = mtof(root - 12); f.type = 'lowpass'; f.frequency.value = 520; o.connect(f); f.connect(g); g.connect(bus); env(g, tt + .01, .01, .22, .2); o.start(tt); o.stop(tt + .3); }
+    if (t0 < 33.5) ch.forEach(m => { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = mtof(m); f.type = 'lowpass'; f.frequency.setValueAtTime(2400, t0); f.frequency.exponentialRampToValueAtTime(500, t0 + 1.6); o.connect(f); f.connect(g); g.connect(bus); g.connect(conv); env(g, t0, .01, .035, 1.8); o.start(t0); o.stop(t0 + 2); });
+  }
+  for (let k = 0; k * BEAT + 12 < 33.5; k++) { const tt = 12 + k * BEAT; if (!HITS.some(h => Math.abs(h - tt) < .01)) kick(tt, .7); noise(tt + .25, .04, 'highpass', 8000, .06); if (tt >= 16 && k % 2 === 1) { noise(tt, .18, 'bandpass', 1700, .22, .9).connect(conv); } }
+  for (let k = 0; k * .125 + 12 < 33.5; k++) noise(12 + k * .125, .025, 'highpass', 9500, .025);
+  // vision pad + end
+  drone(34, 37, [45, 52, 57, 60], .03);
+  [69, 72, 76, 81].forEach((m, i) => osc('triangle', mtof(m), 37.15 + i * .08, 2.6, .05, bus, .005).connect(conv));
+  drone(37, 40, [33, 45, 52], .03);
+};
+
+/* ===================== PREVIEW ===================== */
+const stage = $('stage');
+if (RENDER) $('ui').style.display = 'none';
+else {
+  const fit = () => { const s = Math.min(innerWidth / 1920, (innerHeight - 52) / 1080); stage.style.transform = `scale(${s})`; stage.style.left = ((innerWidth - 1920 * s) / 2) + 'px'; stage.style.top = ((innerHeight - 52 - 1080 * s) / 2) + 'px'; };
+  addEventListener('resize', fit); fit();
+  let buf, ac, src, startAt = 0, offset = 0, playing = false;
+  async function play() { ac ??= new AudioContext(); if (!buf) { $('pp').textContent = '…'; const off = new OfflineAudioContext(2, Math.ceil(48000 * VIDEO.duration), 48000); await buildAudio(off); buf = await off.startRendering(); } src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination); src.start(0, offset % VIDEO.duration); startAt = ac.currentTime; playing = true; $('pp').textContent = 'Pause'; }
+  function pause() { if (!playing) return; offset += ac.currentTime - startAt; src.stop(); playing = false; $('pp').textContent = 'Play'; }
+  const now = () => playing ? (offset + ac.currentTime - startAt) % VIDEO.duration : offset;
+  $('pp').onclick = () => playing ? pause() : play();
+  $('scrub').oninput = e => { const was = playing; if (was) pause(); offset = e.target.value / 1000 * VIDEO.duration; if (was) play(); };
+  (function loop() { const t = now(); seek(t); $('tc').textContent = t.toFixed(2); if (playing) $('scrub').value = t / VIDEO.duration * 1000; requestAnimationFrame(loop); })();
+}
+document.fonts.ready.then(() => seek(0)); seek(0);
+</script>
+</body>
+</html>
