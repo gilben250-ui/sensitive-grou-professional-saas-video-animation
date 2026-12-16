@@ -1,0 +1,16 @@
+# installed packages
+node_modules/
+# build output
+build/
+film/sensitive-profile-film.html
+*.mp4
+*.zip
+*.log
+after-effects/package/Footage/
+# licensed music (Epidemic Sound) - keep locally in film/music/
+film/music/
+# secrets / local
+.env
+.env.*
+.DS_Store
+__pycache__/

@@ -1,0 +1,13 @@
+{
+  "name": "sensitive-group-profile-film",
+  "private": true,
+  "type": "module",
+  "description": "SENSITIVE GROUP company profile film (HTML/WebGL animation) and its After Effects export tools",
+  "scripts": {
+    "build": "python3 film/build.py",
+    "render": "node film/render.mjs film/sensitive-profile-film.html build/silent.mp4 30 2 4",
+    "bake": "node film/aebake.mjs film/sensitive-profile-film.html build/bake 30",
+    "ae": "python3 after-effects/mkae.py"
+  },
+  "dependencies": { "three": "0.170.0" }
+}

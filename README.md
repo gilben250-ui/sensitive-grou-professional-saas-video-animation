@@ -1,1 +1,73 @@
-# sensitive-grou-professional-saas-video-animation
+# SENSITIVE GROUP: Company Profile Film
+
+A 78-second company profile film for SENSITIVE GROUP (communications, PCO and events, Rwanda).
+It's built as an HTML/WebGL animation, rendered frame by frame to MP4, and exported to an
+editable After Effects project.
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `film/src.html` | The film source: layout, timeline, animation and three.js scenes |
+| `film/build.py` | Inlines assets, fonts, music and three.js into `film/sensitive-profile-film.html` |
+| `film/render.mjs` | Renders the HTML to video frame by frame (Playwright + ffmpeg) |
+| `film/aebake.mjs` | Samples every DOM layer per frame into `build/bake/bake.json` for After Effects |
+| `film/assets/` | Photos, logos and PMC Golf League video frames |
+| `after-effects/mkae.py` | Turns the bake into the After Effects package (footage + `film_data.jsxinc`) |
+| `after-effects/package/` | The builder script `Build_SENSITIVE_Profile_Film.jsx`, its README, data, fonts |
+
+## Requirements
+
+- Node 18+, Python 3 with Pillow and numpy, ffmpeg, Playwright with Chromium
+- `npm install` (installs three.js 0.170.0)
+- **Music is not in this repository** (it's an Epidemic Sound licensed track). Put
+  `track78.mp3` and `track78.wav` ("Bongololo", 78 s edit) in `film/music/`.
+  Without them the film builds silent.
+
+## Build and render
+
+```bash
+npm install
+python3 film/build.py                       # creates film/sensitive-profile-film.html
+node film/render.mjs film/sensitive-profile-film.html build/film.mp4 30 2 4   # creates build/film_silent.mp4
+ffmpeg -i build/film_silent.mp4 -i film/music/track78.wav -map 0:v -map 1:a \
+  -c:v copy -c:a aac -b:a 256k -shortest -movflags +faststart build/sensitive-group-profile-film.mp4
+```
+
+- **Stills:** `node film/render.mjs film/sensitive-profile-film.html build/still.jpg --stills 12,40`
+- **3D-only plate:** set `Q='&plate'` before the render command.
+
+## After Effects project
+
+```bash
+node film/aebake.mjs film/sensitive-profile-film.html build/bake 30
+python3 after-effects/mkae.py
+Q='&plate' node film/render.mjs film/sensitive-profile-film.html build/plate.mp4 30 2 4
+```
+
+The bake output comes from the rendered HTML, so these three commands need `film/sensitive-profile-film.html` to exist first.
+
+`mkae.py` writes the images and graphics to `after-effects/package/Footage/`, which isn't committed. Some footage you add yourself:
+
+- `Plates/3D_Plate_logo_carousel_wall.mp4`: the plate render
+- `Audio/Music_Bongololo_78s.wav`: the music
+- `Reference/SENSITIVE_Profile_Film_v6_REFERENCE.mp4`: the final render
+- `Video/PMC_clip_01..04.mp4`: 4.2 s cuts of the PMC Golf League video, starting at 24.36, 41.3, 54 and 46.8 s, cropped to 465×360
+
+Then run `Build_SENSITIVE_Profile_Film.jsx` in After Effects (see `after-effects/package/README.txt`).
+
+## Timeline (seconds)
+
+| Time (s) | Section |
+| --- | --- |
+| 0–4 | Intro logo |
+| 4–9 | 01 Who We Are |
+| 9–17 | 02 Vision / Mission / Values |
+| 17–22 | 03 Services |
+| 22–31 | 04 Conferences |
+| 31–39 | 05 Sports Events |
+| 39–50 | 06 Sponsorship & Partnership (PMC Golf League, Tour du Rwanda) |
+| 50–56.5 | 07 Creative & Campaigns |
+| 56.5–64 | 08 Activations |
+| 64–70 | 09 Clients |
+| 70–78 | End card |

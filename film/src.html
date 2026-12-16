@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SENSITIVE GROUP — Company Profile Film</title>
+<style>
+@font-face{font-family:'Anton';src:url(data:font/woff2;base64,__ANTON__) format('woff2');font-display:block}
+@font-face{font-family:'Jakarta';src:url(data:font/woff2;base64,__JAK__) format('woff2');font-weight:300 800;font-display:block}
+:root{--blue:#003DA7;--deep:#000d26;--d2:#001a4f;--mid:#0a3fa8;--teal:#00C4B4;--mint:#00C4B4}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#000;overflow:hidden;width:100%;height:100%}
+#imgs{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;font-family:Jakarta,sans-serif;color:#fff;background:#000}
+#stage canvas{position:absolute;left:0;top:0}
+.sc{position:absolute;inset:0;display:none;overflow:hidden}
+.ab{position:absolute}
+.A{font-family:Anton;line-height:.95;letter-spacing:.005em;text-transform:uppercase;white-space:nowrap}
+.grad{background:linear-gradient(135deg,#1f5fd1 0%,#0a3fa8 38%,#06205e 72%,#000a1f 100%)}
+.deep{background:linear-gradient(120deg,#000d26 0%,#001a4f 50%,#0a3fa8 100%)}
+.tile{position:absolute;border-radius:26px;overflow:hidden;background:#0b2e73}
+.tile img,.tile canvas{width:100%;height:100%;object-fit:cover;display:block}
+.duo img{filter:grayscale(1) contrast(1.15) brightness(1.05)}
+.duo::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#00c4b4 0%,#00a89a 40%,#001a4f 100%);mix-blend-mode:multiply}
+.mint{color:var(--mint)}
+.kick{font-weight:800;font-size:24px;letter-spacing:.42em;color:var(--mint);white-space:nowrap}
+.para{font-weight:500;line-height:1.38;color:rgba(255,255,255,.92)}
+.para b{color:var(--mint);font-weight:800}
+.chip{display:inline-block;border:2px solid rgba(0,196,180,.7);border-radius:40px;padding:10px 24px;margin:0 12px 12px 0;font-weight:700;font-size:24px;letter-spacing:.06em;white-space:nowrap}
+.bar{position:absolute;height:6px;width:90px;background:var(--mint)}
+#flash{position:absolute;inset:0;background:#dff7ff;opacity:0;mix-blend-mode:screen;pointer-events:none;z-index:40}
+#fade{position:absolute;inset:0;background:#000;pointer-events:none;z-index:41}
+.wp{position:absolute;border-radius:60px;z-index:30}
+#chap{position:absolute;right:64px;top:54px;z-index:25;display:flex;align-items:center;gap:16px;font-weight:800;font-size:20px;letter-spacing:.3em;white-space:nowrap}
+#chap .n{font-family:Anton;font-size:30px;letter-spacing:.02em;color:var(--mint)}
+#chap .l{width:46px;height:3px;background:var(--mint)}
+.lock{position:absolute;text-align:center;font-weight:800;white-space:nowrap}
+#ui{position:fixed;left:0;right:0;bottom:0;height:52px;background:#16161a;display:none;align-items:center;gap:12px;padding:0 16px;font:13px system-ui;color:#ccc;z-index:99}
+#ui button{background:#00C4B4;color:#000d26;border:0;border-radius:6px;padding:7px 16px;font-weight:700}#ui input{flex:1}
+</style></head><body>
+<div id="imgs">__IMGS__</div>
+<div id="stage">
+
+<!-- A: intro logo -->
+<div class="sc" id="A" style="z-index:5">
+  <img class="ab" id="aWord" src="__WORDC__" style="left:550px;top:418px;width:1194px">
+</div>
+
+<!-- B: who we are -->
+<div class="sc deep" id="B" style="z-index:6">
+  <div class="tile" id="bImg" style="left:1010px;top:130px;width:800px;height:820px"><img src="assets/who.jpg" style="object-position:40% 50%"></div>
+  <div class="ab kick" id="bK" style="left:120px;top:200px">SENSITIVE GROUP LIMITED</div>
+  <div class="A ab" id="bH" style="left:114px;top:244px;font-size:180px">WHO WE ARE</div>
+  <div class="bar" id="bBar" style="left:120px;top:444px"></div>
+  <div class="ab para" id="bP" style="left:120px;top:480px;width:820px;font-size:40px">A Rwanda-based communication, professional conference organiser <b>(PCO)</b> &amp; event management company.</div>
+  <div class="ab para" id="bP2" style="left:120px;top:660px;width:820px;font-size:34px;font-weight:700">We deliver innovative &amp; <b>IMPACTFUL SOLUTIONS.</b></div>
+  <div class="ab" id="bF" style="left:120px;top:780px;width:860px"><div class="kick" style="font-size:18px;margin-bottom:16px;color:rgba(255,255,255,.7)">OUR AFRICAN FOOTPRINT</div><span class="chip">RWANDA</span><span class="chip">DR CONGO</span><span class="chip">CENTRAL AFRICAN REP.</span></div>
+</div>
+
+<!-- C: vision / mission / values / strength -->
+<div class="sc" id="C" style="z-index:7;background:#000d26"></div>
+
+<!-- D: sponsorship & partnership (PMC) -->
+<div class="sc deep" id="D" style="z-index:8">
+  <div id="dCeo" class="ab" style="inset:0">
+    <div class="ab" id="dCirc" style="left:1130px;top:170px;width:720px;height:720px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3fe0d2,#00a89a 50%,#003da7)"></div>
+    <div class="ab" id="dRing" style="left:1090px;top:130px;width:800px;height:800px;border-radius:50%;border:3px solid rgba(0,196,180,.5)"></div>
+    <img id="dImg" class="ab" style="left:958px;top:400px;height:680px">
+    <div class="ab kick" id="dK" style="left:120px;top:200px">SPONSORSHIP &amp; PARTNERSHIP</div>
+    <img class="ab" id="dN" style="left:118px;top:262px;width:600px">
+    <div class="ab" id="dT" style="left:120px;top:530px;font-weight:800;font-size:30px;letter-spacing:.2em;color:var(--mint)">STRATEGIC PARTNER</div>
+    <div class="ab para" id="dB" style="left:120px;top:590px;width:860px;font-size:34px">Sensitive PMC champions <b>inclusion, excellence</b> &amp; Rwanda’s growing presence in regional golf, building a sporting experience that reflects the nation’s <b>elegance, ambition &amp; progress.</b></div>
+  </div>
+  <div id="dTeam" class="ab" style="inset:0;background:linear-gradient(120deg,#000d26 0%,#001a4f 60%,#0a3a99 100%)">
+    <div class="ab kick" id="dtK" style="left:110px;top:96px">SPONSORSHIP &amp; PARTNERSHIP</div>
+    <div class="A ab" id="dtH" style="left:106px;top:136px;font-size:100px">SENSITIVE PMC <span class="mint">GOLF LEAGUE</span></div>
+    <div id="dGrid"></div>
+  </div>
+  <div id="dTdr" class="ab" style="inset:0;background:linear-gradient(120deg,#000d26 0%,#001a4f 60%,#0a3a99 100%);display:none">
+    <div class="tile" id="trH" style="left:90px;top:150px;width:840px;height:780px"><img src="assets/tr_hero.jpg" style="object-position:50% 30%"></div>
+    <div class="ab kick" id="trK" style="left:990px;top:110px">SPONSORSHIP &amp; PARTNERSHIP</div>
+    <div class="A ab" id="trT" style="left:986px;top:150px;font-size:104px;line-height:.95">TOUR DU RWANDA <span class="mint">2026</span></div>
+    <div class="ab" id="trS" style="left:990px;top:265px;font-weight:800;font-size:44px;letter-spacing:.08em;color:#fff">BEST CLIMBER JERSEY</div>
+    <div class="ab para" id="trB" style="left:990px;top:335px;width:840px;font-size:30px">Sensitive Group is the official sponsor of the <b>Best Climber</b> classification, celebrating the riders who conquer the Land of a Thousand Hills.</div>
+    <div class="tile trt" style="left:990px;top:540px;width:410px;height:250px"><img src="assets/tr_race.jpg" style="object-position:50% 40%"></div>
+    <div class="tile trt" style="left:1420px;top:540px;width:410px;height:250px"><img src="assets/tr_back.jpg" style="object-position:50% 45%"></div>
+    <div class="tile trt" style="left:990px;top:810px;width:410px;height:220px"><img src="assets/tr_pod1.jpg" style="object-position:50% 40%"></div>
+    <div class="tile trt" style="left:1420px;top:810px;width:410px;height:220px"><img src="assets/tr_pod2.jpg" style="object-position:50% 30%"></div>
+  </div>
+</div>
+
+<!-- E: services -->
+<div class="sc grad" id="E" style="z-index:9">
+  <div class="ab kick" id="eK" style="left:120px;top:120px">WHAT WE DO</div>
+  <div class="A ab" id="eH" style="left:114px;top:160px;font-size:130px">OUR SERVICES</div>
+  <div id="eCards"></div>
+</div>
+
+<!-- F: conferences (3D carousel overlay) -->
+<div class="sc" id="F" style="z-index:5">
+  <div class="ab kick" id="fK" style="left:120px;top:96px">PCO · EVENT MANAGEMENT</div>
+  <div class="A ab" id="fH" style="left:116px;top:136px;font-size:96px">CONFERENCES &amp; MEETINGS</div>
+  <div class="ab" id="fLabel" style="left:120px;top:800px">
+    <div class="ab A" id="fNum" style="left:0;top:0;font-size:42px;color:var(--mint)">01 / 04</div>
+    <div class="ab A" id="fName" style="left:0;top:52px;font-size:88px">AFRICAN CAUCUS</div>
+    <div class="ab" id="fSub" style="left:4px;top:164px;font-size:28px;font-weight:600;color:rgba(255,255,255,.85);white-space:nowrap"></div>
+  </div>
+</div>
+
+<!-- G: sports gallery -->
+<div class="sc deep" id="G" style="z-index:10"></div>
+<!-- H: marketing & creative gallery -->
+<div class="sc deep" id="H" style="z-index:10"></div>
+
+<!-- I: activations (3D wall overlay) -->
+<div class="sc" id="I" style="z-index:5">
+  <div class="ab" style="left:0;right:0;bottom:0;height:400px;background:linear-gradient(0deg,rgba(0,10,31,.96) 25%,rgba(0,10,31,0))"></div>
+  <div class="ab kick" id="iK" style="left:120px;top:96px;text-shadow:0 3px 14px rgba(0,0,0,.7)">ACTIVATIONS</div>
+  <div id="iG0" class="ab" style="left:0;top:0;width:1920px;height:1080px">
+    <div class="A ab" style="left:116px;top:136px;font-size:100px;text-shadow:0 6px 30px rgba(0,0,0,.6)">CORPORATE <span class="mint">EVENTS</span></div>
+    <div class="ab iL" style="left:0;top:0"></div>
+  </div>
+  <div id="iG1" class="ab" style="left:0;top:0;width:1920px;height:1080px">
+    <div class="A ab" style="left:116px;top:136px;font-size:100px;text-shadow:0 6px 30px rgba(0,0,0,.6)">RETREAT &amp; <span class="mint">TEAM BUILDING</span></div>
+    <div class="ab iL" style="left:0;top:0"></div>
+  </div>
+</div>
+
+<!-- J: clients -->
+<div class="sc" id="J" style="z-index:10;background:linear-gradient(160deg,#ffffff 0%,#eaf2ff 45%,#b9d3ff 100%)">
+  <div class="ab kick" id="jK" style="left:0;right:0;top:62px;text-align:center;color:#00a89a">OUR CLIENTS · LOCAL &amp; GLOBAL</div>
+  <div class="A ab" id="jH" style="left:0;right:0;top:98px;text-align:center;font-size:96px;color:#001a4f">TRUSTED BY <span style="color:#00a89a">LEADING BRANDS</span></div>
+  <div id="jHero"></div>
+  <div id="jRows"></div>
+</div>
+
+<!-- K: awards overlay -->
+<div class="sc" id="K" style="z-index:5">
+  <div class="ab kick" id="kK" style="left:0;right:0;top:86px;text-align:center">AWARDS &amp; RECOGNITION</div>
+  <div class="A ab" id="kH" style="left:0;right:0;top:126px;text-align:center;font-size:104px">OUTSTANDING <span class="mint">PERFORMANCE</span></div>
+  <div id="kCaps"></div>
+</div>
+
+<!-- L: end -->
+<div class="sc" id="L" style="z-index:5">
+  <div class="ab" id="lSep" style="display:none"></div>
+  <div class="ab" id="lTen" style="inset:0;transform-origin:1369px 480px;transform:translate(-409px,150px) scale(.8)">
+  <svg class="ab" id="lSun" width="260" height="260" viewBox="-130 -130 260 260" style="left:1080px;top:350px"></svg>
+  <div class="A ab" id="l1" style="left:1010px;top:360px;font-size:250px;color:var(--mint);line-height:.95">1</div>
+  <div class="A ab" id="lY" style="left:1350px;top:380px;font-size:92px;line-height:.92;color:#003da7"><span class="mint">YEARS</span><br>OF IMPACT.</div>
+  <div class="ab" id="lS" style="left:1354px;top:566px;font-size:24px;font-weight:700;color:#00a89a">Shaping Culture Since 2015</div>
+  </div>
+  <img class="ab" id="lMis" src="__WORDC__" style="left:705px;top:254px;width:746px">
+  <div class="ab" id="lUrl" style="left:0;right:0;top:880px;text-align:center;font-size:40px;font-weight:700;letter-spacing:.04em;color:#001a4f">sensitive.co.rw</div>
+  <div class="ab" id="lCon" style="left:0;right:0;top:944px;text-align:center;font-size:24px;font-weight:700;letter-spacing:.12em;color:#003da7">+250 788 314 385 &nbsp;·&nbsp; KIGALI, RWANDA</div>
+</div>
+
+<div id="chap"><span class="n"></span><span class="l"></span><span class="t"></span></div>
+<div class="wp" id="w1"></div><div class="wp" id="w2"></div>
+<div id="flash"></div><div id="fade"></div>
+</div>
+<div id="ui"><button id="pp">Play</button><input id="scrub" type="range" min="0" max="1000" value="0"></div>
+<audio id="music" src="data:audio/mpeg;base64,__MUSIC__" preload="auto"></audio>
+
+<script type="module">
+await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+__THREE__
+{
+const SHAPES = __SHAPES__;
+const W = 1920, H = 1080, D = 78;
+window.VIDEO = { w: W, h: H, duration: D };
+const RENDER = location.search.includes('render');
+const PLATE = location.search.includes('plate');
+if (PLATE) { const st = document.createElement('style'); st.textContent = '#stage>*:not(canvas){visibility:hidden!important}'; document.head.appendChild(st); }
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const eo = x => (x = clamp(x), 1 - Math.pow(1 - x, 3));
+const eo4 = x => (x = clamp(x), 1 - Math.pow(1 - x, 4));
+const eo5 = x => (x = clamp(x), 1 - Math.pow(1 - x, 5));
+const ei = x => (x = clamp(x), x * x * x);
+const back = (x, c = 1.6) => { x = clamp(x); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const rng = s => () => (s = (s + 0x6D2B79F5) | 0, s = Math.imul(s ^ (s >>> 15), 1 | s), s ^= s + Math.imul(s ^ (s >>> 7), 61 | s), ((s ^ (s >>> 14)) >>> 0) / 4294967296);
+const $ = id => document.getElementById(id);
+const PI = Math.PI;
+const src = id => $(id).src;
+
+/* ---------- timeline: cuts on the 120 BPM grid ---------- */
+const TL = { A: [0, 4.05], B: [4, 9.05], C: [9, 17.05], E: [17, 22.05], F: [22, 31.05], G: [31, 39.05], D: [39, 50.05], H: [50, 56.55], I: [56.5, 64.05], J: [64, 70.05], L: [70, 78], K: [998, 999] };
+const WIPES = [3.75, 8.75, 16.75, 21.75, 30.75, 38.75, 49.75, 56.25, 63.75, 69.75];
+const CHAP = [['B', '01', 'WHO WE ARE'], ['C', '02', 'VISION & MISSION'], ['E', '03', 'OUR SERVICES'], ['F', '04', 'CONFERENCES'], ['G', '05', 'SPORTS EVENTS'], ['D', '06', 'PARTNERSHIP'], ['H', '07', 'MARKETING & COMMS'], ['I', '08', 'ACTIVATIONS'], ['J', '09', 'CLIENTS']];
+
+/* ================= three.js ================= */
+const renderer = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.toneMapping = ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; renderer.outputColorSpace = SRGBColorSpace;
+$('stage').insertBefore(renderer.domElement, $('stage').firstChild);
+function gradTex(stops, radial) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 288; const g = c.getContext('2d');
+  const gr = radial ? g.createRadialGradient(256, 130, 10, 256, 144, 330) : g.createLinearGradient(0, 0, 512, 288);
+  stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, 512, 288);
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t;
+}
+const BG_GREEN = gradTex([[0, '#1f5fd1'], [.4, '#0a3fa8'], [.75, '#06205e'], [1, '#000a1f']]);
+const BG_LIGHT = gradTex([[0, '#ffffff'], [.55, '#eef3fb'], [1, '#c9d8f2']], true);
+const BG_DEEP = gradTex([[0, '#0b3a8f'], [.5, '#03133a'], [1, '#00040f']], true);
+const BG_BLACK = gradTex([[0, '#071a45'], [.55, '#010614'], [1, '#000']], true);
+let ENV;
+{ const env = new Scene(); env.add(new Mesh(new BoxGeometry(30, 30, 30), new MeshBasicMaterial({ color: 0x050b1c, side: BackSide })));
+  const panel = (w, h, col, x, y, z, ry = 0, rx = 0) => { const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: col, side: DoubleSide })); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); env.add(m); };
+  panel(14, 3, 0xffffff, 0, 12, 0, 0, PI / 2); panel(3, 16, 0xffffff, -13, 0, 4, PI / 2); panel(2, 16, 0x00c4b4, 13, 0, 2, -PI / 2);
+  panel(16, 2, 0x00c4b4, 0, -6, -13); panel(4, 10, 0xe9f2ff, 6, 2, 13, PI);
+  ENV = new PMREMGenerator(renderer).fromScene(env, 0.02).texture; }
+function lights(s) {
+  s.add(new HemisphereLight(0xffffff, 0x021033, .5));
+  const k = new DirectionalLight(0xffffff, 1.6); k.position.set(4, 6, 9); s.add(k);
+  const r1 = new PointLight(0x00c4b4, 80, 40, 2); r1.position.set(-6, 3, -3.5); s.add(r1);
+  const r2 = new PointLight(0x00c4b4, 60, 40, 2); r2.position.set(6, -3, -3); s.add(r2);
+  const sw = new DirectionalLight(0xffffff, 0); s.add(sw); s.add(sw.target); return sw;
+}
+function radialTex(stops) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
+const GLOW = radialTex([[0, 'rgba(50,225,215,1)'], [.35, 'rgba(0,196,180,.45)'], [1, 'rgba(0,40,110,0)']]);
+const DOT = radialTex([[0, 'rgba(220,255,245,1)'], [.3, 'rgba(40,215,205,.8)'], [1, 'rgba(0,200,160,0)']]);
+const faceMat = new MeshPhysicalMaterial({ color: 0x003da7, roughness: .22, metalness: .1, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.1 });
+const sideMat = new MeshPhysicalMaterial({ color: 0x00c4b4, roughness: .25, metalness: .85, clearcoat: .7, clearcoatRoughness: .15, envMapIntensity: 1.4 });
+function markMesh() {
+  const M = SHAPES.mark, s = 4.2 / M.w; const sh = new Shape(M.loops[0].map(([x, y]) => new Vector2((x - M.w / 2) * s, -(y - M.h / 2) * s)));
+  const geo = new ExtrudeGeometry(sh, { depth: .62, bevelEnabled: true, bevelThickness: .1, bevelSize: .065, bevelSegments: 8, curveSegments: 4 }); geo.translate(0, 0, -.31); geo.computeVertexNormals();
+  const g = new Group(), p = new Group(); p.add(new Mesh(geo, [faceMat, sideMat])); g.add(p); g.userData.pivot = p; return g;
+}
+const texC = {};
+function keyed(img) { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) { const mn = Math.min(p[i], p[i + 1], p[i + 2]), mx = Math.max(p[i], p[i + 1], p[i + 2]); if (mx - mn < 18 && mn > 228) p[i + 3] = Math.min(p[i + 3], Math.max(0, (250 - mn) * 12)); } g.putImageData(d, 0, 0); return c; }
+function tex(id) { if (texC[id]) return texC[id]; const t = new Texture(id.startsWith('a_') ? keyed($(id)) : $(id)); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return (texC[id] = t); }
+const CARD_SIDE = new MeshStandardMaterial({ color: 0x0a3a99, roughness: .35, metalness: .6, envMapIntensity: 1 });
+function card(id, w, h, depth = .1, r = .16) {
+  const img = $(id), ia = img.naturalWidth / img.naturalHeight, ca = w / h;
+  const s = new Shape(), x0 = -w / 2, y0 = -h / 2;
+  s.moveTo(x0 + r, y0); s.lineTo(x0 + w - r, y0); s.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + r); s.lineTo(x0 + w, y0 + h - r); s.quadraticCurveTo(x0 + w, y0 + h, x0 + w - r, y0 + h);
+  s.lineTo(x0 + r, y0 + h); s.quadraticCurveTo(x0, y0 + h, x0, y0 + h - r); s.lineTo(x0, y0 + r); s.quadraticCurveTo(x0, y0, x0 + r, y0);
+  const geo = new ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: .025, bevelSize: .025, bevelSegments: 3, curveSegments: 6 }); geo.translate(0, 0, -depth / 2);
+  // cover-fit UVs
+  let su = 1, sv = 1; if (ia > ca) su = ca / ia; else sv = ia / ca;
+  const pos = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, .5 + ((pos.getX(i) - x0) / w - .5) * su, .5 + ((pos.getY(i) - y0) / h - .5) * sv); geo.computeVertexNormals();
+  const g = new Group(); g.add(new Mesh(geo, [new MeshStandardMaterial({ map: tex(id), roughness: .5, envMapIntensity: .3 }), CARD_SIDE])); return g;
+}
+function embers(s, n, seed, spread) { const r = rng(seed); return Array.from({ length: n }, () => { const sp = new Sprite(new SpriteMaterial({ map: DOT, blending: AdditiveBlending, depthWrite: false, transparent: true })); s.add(sp); return { sp, x: (r() - .5) * spread[0], y: (r() - .5) * spread[1], z: -spread[2] * r(), v: .2 + r() * .6, ph: r() * 6.28, sz: .04 + r() * .1, a: .3 + r() * .6 }; }); }
+function runEmbers(E, t, c, h = 16) { E.forEach(e => { const y = ((e.y + e.v * t + h / 2) % h + h) % h - h / 2; e.sp.position.set(c.x + e.x + Math.sin(t * .8 + e.ph) * .4, c.y + y, c.z + e.z); e.sp.scale.setScalar(e.sz); e.sp.material.opacity = e.a * (.6 + .4 * Math.sin(t * 5 + e.ph * 3)); }); }
+
+/* logo scene */
+const sLogo = new Scene(); sLogo.environment = ENV; const swLogo = lights(sLogo);
+const cLogo = new PerspectiveCamera(32, W / H, .1, 200);
+const mark = markMesh(); sLogo.add(mark);
+const glow = new Sprite(new SpriteMaterial({ map: GLOW, blending: AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); sLogo.add(glow);
+const rings = [0, 1].map(() => { const r = new Mesh(new RingGeometry(.97, 1, 128), new MeshBasicMaterial({ color: 0x00c4b4, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, side: DoubleSide })); sLogo.add(r); return r; });
+const EL = embers(sLogo, 60, 3, [26, 16, 10]);
+glow.material.blending = NormalBlending; rings.forEach(r => r.material.blending = NormalBlending); EL.forEach(e => { e.sp.material.blending = NormalBlending; e.sp.material.color.set(0x00c4b4); });
+
+/* conferences carousel */
+const CONF = [['c_caucus', 0], ['c_caucus2', 0], ['c_cemac', 1], ['c_cemac2', 1], ['c_mtn', 2], ['c_mtn2', 2], ['c_inspire', 3], ['c_inspire2', 3]];
+const CONF_L = [['AFRICAN CAUCUS 2025', 'African Governors of the IMF & World Bank Group · Bangui, CAR'], ['CEMAC', '16th Conference of Heads of State · Bangui, September 2025'],
+  ['MTN SOUTH & EAST CONFERENCE', 'The Gathering · SEA 2022'], ['INSPIRE AFRICA CONFERENCE', 'Product & training leaders driving impact across Africa']];
+const sCar = new Scene(); sCar.environment = ENV; sCar.background = BG_DEEP; lights(sCar);
+const cCar = new PerspectiveCamera(34, W / H, .1, 300);
+const RING = new Group(); sCar.add(RING); const RR = 7.4, NC = CONF.length;
+CONF.forEach(([id], k) => { const g = card(id, 4.8, 2.7, .1, .18), a = k / NC * PI * 2; g.position.set(Math.sin(a) * RR, 0, Math.cos(a) * RR); g.rotation.y = a; RING.add(g); });
+const floorGlow = new Mesh(new PlaneGeometry(30, 30), new MeshBasicMaterial({ map: GLOW, transparent: true, opacity: .35, blending: AdditiveBlending, depthWrite: false })); floorGlow.rotation.x = -PI / 2; floorGlow.position.set(0, -2.2, RR - 2); sCar.add(floorGlow);
+const EC = embers(sCar, 80, 17, [30, 14, 12]);
+
+/* activations wall */
+const ACT = [['e_mtn', 'e_mtn2', 'e_bral', 'e_bral2', 'e_equity', 'e_equity2'], ['t_bk', 't_bk2', 't_mtn', 't_mtn2', 't_rssb', 't_rssb2']];
+const ACT_L = [[['MTN', '25 Years Anniversary Cocktail'], ['BRALIRWA', 'Staff Party'], ['EQUITY', "Members' Gala Dinner"]], [['BANK OF KIGALI', 'Board of Directors Team Building'], ['MTN', "Y'ello Air Team Building"], ['RSSB', 'Grand Prix Retreat']]];
+const sWall = new Scene(); sWall.environment = ENV; sWall.background = BG_DEEP; lights(sWall);
+const cWall = new PerspectiveCamera(36, W / H, .1, 300);
+const WT = []; { const r = rng(21);
+  ACT.forEach((grp, gi) => grp.forEach((id, k) => { const c = k >> 1, rw = k & 1, g = card(id, 3.0, 2.0, .08, .14);
+    const x = (gi ? 1 : -1) * 7.2 + (c - 1) * 3.25, y = 1.0 - rw * 2.2; g.position.set(x, y, -x * x * .012); g.rotation.y = -x * .025; sWall.add(g);
+    WT.push({ g, x, y, gi, d: c * .1 + rw * .12 + r() * .1, by: g.rotation.y, bz: g.position.z }); })); }
+const EW = embers(sWall, 70, 9, [34, 14, 8]);
+
+/* awards */
+const AW = [['a_bk', 'Bank of Kigali', 'Best Overall'], ['a_pmc', 'Sensitive PMC Golf League 2025', 'Sponsor Award'], ['a_toyota', 'Toyota PMC Golf Championship 2024', 'Sponsor Award'], ['a_alarm', 'Alarm Ministries', 'Appreciation Award']];
+const sAw = new Scene(); sAw.environment = ENV; sAw.background = BG_BLACK; lights(sAw);
+const cAw = new PerspectiveCamera(34, W / H, .1, 200);
+const floor = new Mesh(new PlaneGeometry(60, 30), new MeshStandardMaterial({ color: 0x020c24, roughness: .35, metalness: .4 })); floor.rotation.x = -PI / 2; floor.position.y = -1.6; sAw.add(floor);
+const TRO = AW.map(([id], i) => { const img = $(id), h = 2.9, w = h * img.naturalWidth / img.naturalHeight, x = (i - 1.5) * 3.3;
+  const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map: tex(id), transparent: true, alphaTest: .02, side: DoubleSide })); m.position.set(x, -1.6 + h / 2, 0); sAw.add(m);
+  const rf = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map: tex(id), transparent: true, opacity: .18, depthWrite: false })); rf.scale.y = -1; rf.position.set(x, -1.6 - h / 2, 0); sAw.add(rf);
+  const sp = new Mesh(new PlaneGeometry(3.4, 3.4), new MeshBasicMaterial({ map: GLOW, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false })); sp.rotation.x = -PI / 2; sp.position.set(x, -1.59, 0); sAw.add(sp);
+  const bk = new Sprite(new SpriteMaterial({ map: GLOW, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false })); bk.position.set(x, -.2, -1.2); bk.scale.setScalar(4.5); sAw.add(bk);
+  return { m, rf, sp, bk, x, h }; });
+const EA = embers(sAw, 70, 23, [26, 10, 8]);
+
+/* ================= DOM builders ================= */
+// C: four statement panels
+const VMV = [['vision', 'OUR', 'VISION', 'To be the most <b>FORMIDABLE</b> communications &amp; events agency network in Africa.'],
+  ['mission', 'OUR', 'MISSION', 'To create impactful &amp; memorable <b>EXPERIENCES</b> through combining creativity &amp; innovation.'],
+  ['values', 'OUR', 'VALUES', 'For us, <b>COMMUNICATION</b> goes beyond brand propositioning or product sales; it’s about purpose, impact &amp; shaping behaviour.'],
+  ['strength', 'OUR', 'STRENGTH', null]];
+$('C').innerHTML = VMV.map(([img, k, h, p], i) => `<div class="ab cp" style="inset:0;background:linear-gradient(120deg,#000d26,#001a4f 70%,#0b2e73)">
+  <div class="tile duo" style="left:1000px;top:0;width:920px;height:1080px;border-radius:0"><img src="${src(img)}" style="object-position:${['70% 30%', '30% 40%', '75% 50%', '50% 40%'][i]}"></div>
+  <div class="ab" style="left:960px;top:0;width:300px;height:1080px;background:linear-gradient(90deg,#001a4f,rgba(0,26,79,0))"></div>
+  <div class="ab A" style="left:1700px;top:860px;font-size:150px;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.35)">0${i + 1}</div>
+  <div class="ab kick cpk" style="left:120px;top:230px">${k}</div>
+  <div class="A ab cph" style="left:114px;top:270px;font-size:210px">${h}</div>
+  <div class="bar cpb" style="left:120px;top:500px"></div>
+  ${p ? `<div class="ab para cpp" style="left:120px;top:540px;width:800px;font-size:44px;font-weight:600">${p}</div>` :
+    `<div class="ab cpp" style="left:120px;top:540px">${['STORYTELLING', 'STRATEGIC THINKING', 'CONSISTENT DELIVERY'].map((s, j) => `<div class="A cps" style="font-size:84px;line-height:1.12;${j === 1 ? 'color:var(--mint)' : ''}">${s}</div>`).join('')}</div>`}
+</div>`).join('');
+
+// D: PMC partnership
+$('dImg').src = src('golfer'); $('dN').src = src('pmc_logo');
+$('dGrid').innerHTML = [['s_golf', 110, 290, 860, 640], ['v0', 1000, 290, 400, 310], ['v1', 1420, 290, 400, 310], ['v2', 1000, 620, 400, 310], ['v3', 1420, 620, 400, 310]]
+  .map(([id, x, y, w, h]) => `<div class="tile tm" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${id[0] === 'v' ? `<canvas class="vc" data-v="${id}" width="465" height="360"></canvas>` : `<img src="${src(id)}">`}</div>`).join('');
+const VF = n => String(n).padStart(3, '0');
+// E: services cards
+const SRV = [['01', 'MARKETING &amp; COMMUNICATIONS', 'e_bral2', ['Brand Strategy', 'Creative &amp; Design', 'ATL Advertising', 'BTL &amp; Experiential', 'Digital &amp; Social Media']],
+  ['02', 'PCO &amp; EVENT MANAGEMENT', 'c_caucus', ['Conferences &amp; Meetings', 'Sports Events', 'Corporate Events', 'Retreats &amp; Team Building', 'Product Launches']]];
+$('eCards').innerHTML = SRV.map(([n, t, img, items], i) => `<div class="tile ec" style="left:${120 + i * 860}px;top:370px;width:820px;height:610px;border-radius:34px">
+  <img src="${src(img)}"><div class="ab" style="inset:0;background:linear-gradient(160deg,rgba(0,30,90,.55),rgba(0,10,31,.94) 60%)"></div>
+  <div class="ab A" style="left:48px;top:40px;font-size:90px;color:var(--mint)">${n}</div>
+  <div class="ab A" style="left:48px;top:150px;font-size:66px;white-space:normal;width:740px;line-height:1">${t}</div>
+  <div class="ab" style="left:48px;top:310px;width:760px">${items.map(s => `<span class="chip ecc" style="font-size:25px;padding:11px 24px">${s}</span>`).join('')}</div></div>`).join('');
+
+// G/H galleries
+const SPORTS = [['s_uci', 's_ucipost', 'UCI ROAD WORLD CHAMPIONSHIPS', 'Kigali 2025 · First time ever hosted in Africa'], ['s_tour', 'tr_host', 'TOUR DU RWANDA', 'Presented with MTN MoMo'],
+  ['s_visit', 's_marathon2', 'VISIT RWANDA', 'Sponsors Party'], ['s_marathon', 's_marathon2', 'KIGALI INTERNATIONAL PEACE MARATHON', 'June 2025']];
+SPORTS[2][1] = 's_visit2';
+const CREA = [['k_ar', 'k_rssb', 'RSSB', 'Annual Report · Ishema platform launch · Ejo Heza campaigns'], ['k_ucirender', 's_ucipost', 'UCI ROAD WORLD CHAMPIONSHIPS', 'Brand elements · Event renders · Campaign visuals'],
+  ['k_cemac', 'c_cemac2', 'CEMAC', 'Conference identity &amp; event branding · Bangui 2025']];
+function gallery(el, kick, head, items) {
+  el.innerHTML = `<div class="ab kick gk" style="left:120px;top:96px">${kick}</div><div class="A ab gh" style="left:116px;top:136px;font-size:96px">${head}</div>` +
+    items.map(([a, b, n, s], i) => `<div class="ab gi" style="inset:0;z-index:${i + 1}">
+    <div class="tile gm" style="left:120px;top:290px;width:1080px;height:680px"><img src="${src(a)}"></div>
+    <div class="tile gs" style="left:1240px;top:290px;width:560px;height:340px"><img src="${src(b)}"></div>
+    <div class="ab gc" style="left:1244px;top:676px;width:600px"><div class="A" style="font-size:40px;color:var(--mint)">${String(i + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}</div>
+      <div class="A" style="margin-top:14px;font-size:${n.length > 24 ? 58 : 76}px;white-space:normal;line-height:1">${n}</div><div style="margin-top:16px;font-size:26px;font-weight:600;line-height:1.35;color:rgba(255,255,255,.85)">${s}</div></div></div>`).join('');
+}
+gallery($('G'), 'MAJOR SPORTING EVENTS', 'SPORTS <span class="mint">EVENTS</span>', SPORTS);
+gallery($('H'), 'MARKETING · COMMS · CREATIVE', 'CREATIVE <span class="mint">&amp; CAMPAIGNS</span>', CREA);
+// G gallery backgrounds dark-solid behind each item
+[...document.querySelectorAll('.gi')].forEach(e => e.style.background = 'linear-gradient(120deg,#000d26 0%,#001a4f 50%,#0a3fa8 100%)');
+
+// I lists
+[...document.querySelectorAll('.iL')].forEach((el, g) => el.innerHTML = ACT_L[g].map(([n, s], k) => `<div class="ab iLi" style="left:0;top:0;width:520px"><div class="A" style="font-size:46px">${n}</div><div style="margin-top:8px;font-size:24px;font-weight:600;color:var(--mint)">${s}</div></div>`).join(''));
+
+// J clients
+const HERO = ['lbk', 'cl05', 'cl03'];
+$('jHero').innerHTML = HERO.map((id, i) => `<div class="ab jh" style="left:${561 + i * 274}px;top:236px;width:250px;height:150px;border-radius:20px;overflow:hidden;background:#fff;border:3px solid #00c4b4;box-shadow:0 18px 40px rgba(0,30,90,.22)"><img src="${src(id)}" style="width:100%;height:100%;object-fit:${id === 'lbk' ? 'contain' : 'cover'}"></div>`).join('');
+{ const ids = []; for (let i = 0; i < 40; i++) if (i !== 3 && i !== 5) ids.push('cl' + String(i).padStart(2, '0'));
+  $('jRows').innerHTML = ids.map((id, k) => { const r = Math.floor(k / 8), c = k % 8, n = r === 4 ? 6 : 8, x0 = (1920 - (n * 190 + (n - 1) * 14)) / 2;
+    return `<div class="ab jt" data-r="${r}" data-c="${c}" style="left:${x0 + c * 204}px;top:${420 + r * 122}px;width:190px;height:108px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 10px 22px rgba(0,30,90,.14)"><img src="${src(id)}" style="width:100%;height:100%;object-fit:cover"></div>`; }).join(''); }
+$('kCaps').innerHTML = AW.map(a => `<div class="ab kcap" style="width:360px;text-align:center;transform:translateX(-50%)"><div class="A" style="font-size:34px;letter-spacing:.03em">${a[2].toUpperCase()}</div><div style="font-size:19px;font-weight:600;color:var(--mint);margin-top:6px">${a[1]}</div></div>`).join('');
+{ let s = ''; for (let i = 0; i < 64; i++) { const a = i / 64 * PI * 2; s += `<line x1="${Math.cos(a) * 62}" y1="${Math.sin(a) * 62}" x2="${Math.cos(a) * 118}" y2="${Math.sin(a) * 118}" stroke="#00C4B4" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1"/>`; } $('lSun').innerHTML = s; }
+
+/* ================= helpers ================= */
+const vis = (el, on) => el.style.display = on ? 'block' : 'none';
+function slam(el, u, from = 1.35) { const p = eo4(seg(u, 0, .35)); el.style.opacity = clamp(u / .06); el.style.transform = `scale(${lerp(from, 1, p)})`; el.style.filter = p < .98 ? `blur(${(1 - p) * 14}px)` : 'none'; }
+function rise(el, u, d = 40, dur = .45) { const p = eo4(seg(u, 0, dur)); el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * d}px)`; }
+function wipeIn(el, u, dur = .5, dir = 'up') { const k = eo5(seg(u, 0, dur)), r = (1 - k) * 100; el.style.clipPath = dir === 'up' ? `inset(${r}% 0 0 0 round 26px)` : dir === 'left' ? `inset(0 0 0 ${r}% round 26px)` : `inset(0 ${r}% 0 0 round 26px)`; return k; }
+const proj = new Vector3();
+function toScreen(cam, x, y, z) { cam.updateMatrixWorld(); proj.set(x, y, z).project(cam); return [(proj.x * .5 + .5) * W, (-proj.y * .5 + .5) * H]; }
+const kb = (el, u, d, a = 1.14, b = 1.0) => el.style.transform = `scale(${lerp(a, b, eo(seg(u, 0, d)))})`;
+
+/* ================= SEEK ================= */
+window.seek = function (t) {
+  t = clamp(t, 0, D - 1e-6);
+  for (const k in TL) vis($(k), t >= TL[k][0] && t < TL[k][1]);
+  let cam = null, scn = null;
+
+  /* A + L: 3D logo */
+  if (t < TL.A[1] || t >= TL.L[0]) {
+    scn = sLogo; cam = cLogo; const end = t >= TL.L[0];
+    sLogo.background = BG_LIGHT;
+    let ry, rx = 0, px = 0, py, pz = 0, sc = 1, cx, cy, cz, lk = [0, .2, 0];
+    if (!end) {
+      ry = t < .4 ? -PI / 2 : lerp(-PI / 2 - PI * 2, 0, back(eo(seg(t, .4, 2.0)), .55)); if (t > 2.0) ry = .07 * Math.sin((t - 2) * 1.3);
+      rx = t < 2 ? -.15 * (1 - seg(t, .4, 2)) : 0;
+      cx = lerp(2.2, 0, eo(seg(t, 0, 2))); cy = lerp(.5, .4, seg(t, 0, 2)); cz = t < 2 ? lerp(4.4, 13.5, eo4(seg(t, .3, 2.0))) : 13.5 + (t - 2) * .4;
+      if (t > 2) cz = 13.5; const lo = eo4(seg(t, 1.6, 2.4)); sc = lerp(1, .48, lo); cx += 4.48 * lo; cy += .56 * lo;
+      const out = ei(seg(t, 3.55, 4.05)); cz -= out * 11; ry += out * 1.2; py = .45; lk = [4.48 * lo, -.55 + .56 * lo, 0];
+    } else {
+      const u = t - TL.L[0], k = seg(u, .1, 1.0);
+      px = lerp(-12, -2.73, eo4(k)); py = 1.69; ry = lerp(-3 * PI, 0, back(eo(k), .4)) + (u > 1 ? .06 * Math.sin((u - 1) * 1.1) : 0);
+      sc = .314; cx = 0; cy = .1; cz = 13.2;
+    }
+    mark.position.set(px, py, pz); mark.scale.setScalar(sc); mark.userData.pivot.rotation.set(rx, ry, 0);
+    cLogo.position.set(cx, cy, cz); cLogo.lookAt(lk[0], lk[1], lk[2]);
+    const hit = end ? t - (TL.L[0] + 1.0) : t - 2.0;
+    glow.position.set(px, py, -2.2); glow.scale.setScalar(13 + 3 * Math.exp(-Math.max(hit, 0) * 3)); glow.material.opacity = hit < 0 ? .25 * seg(hit, -1.5, 0) : (.4 + .8 * Math.exp(-hit * 3)) * (end ? .8 : 1 - seg(t, 3.5, 4));
+    rings.forEach((r, j) => { const u = hit - j * .12, k = seg(u, 0, 1.3); r.visible = u > 0 && k < 1; r.position.set(px, py, -.5); r.scale.setScalar(1.8 + eo(k) * 9); r.material.opacity = (1 - k) * .9; });
+    const g = [[.1, 1.4], [2.5, 3.4], [TL.L[0] + 1.3, TL.L[0] + 2.4]].map(([a, b]) => seg(t, a, b)).find(x => x > 0 && x < 1);
+    swLogo.intensity = g ? 3.4 * Math.sin(PI * g) : 0; swLogo.position.set(g ? lerp(-9, 9, ease(g)) : 0, 3, 6); swLogo.target.position.set(0, 0, 0);
+    runEmbers(EL, t, { x: px * .3, y: 0, z: 0 });
+    $('flash').style.opacity = .3 * Math.max(t >= 2 && t < 4 ? Math.exp(-(t - 2) * 8) : 0, end && hit >= 0 ? Math.exp(-hit * 8) : 0);
+    if (!end) { const w = $('aWord'); const k1 = eo4(seg(t, 2.15, 2.85)); const out = seg(t, 3.5, 3.85);
+      w.style.opacity = 1 - out; w.style.clipPath = `inset(0 ${(1 - k1) * 100}% 0 0)`; w.style.transform = `translateX(${(1 - k1) * -30}px)`; }
+    else { const u = t - TL.L[0];
+      $('lSep').style.height = eo4(seg(u, 1.1, 1.6)) * 260 + 'px';
+      [...$('lSun').children].forEach((l, i) => l.setAttribute('stroke-dashoffset', 1 - eo4(seg(u, 1.4 + i * .006, 1.9 + i * .006))));
+      $('lSun').style.transform = `rotate(${u * 6}deg)`;
+      const o1 = eo4(seg(u, 1.3, 1.8)); $('l1').style.clipPath = `inset(${(1 - o1) * 100}% 0 0 0)`; $('l1').style.transform = `translateY(${(1 - o1) * 60}px)`;
+      rise($('lY'), u - 1.7, 40); rise($('lS'), u - 2.0, 20); rise($('lMis'), u - 2.5, 20); $('lMis').style.transform += ' translateX(0)'; rise($('lUrl'), u - 2.9, 24); rise($('lCon'), u - 3.1, 20); }
+  }
+  /* B: who we are */
+  if (t >= TL.B[0] && t < TL.B[1]) { const u = t - TL.B[0];
+    wipeIn($('bImg'), u - .15, .6, 'up'); kb($('bImg').querySelector('img'), u - .15, 5);
+    rise($('bK'), u - .1, 20); slam($('bH'), u - .2, 1.25);
+    $('bBar').style.width = eo4(seg(u, .5, .9)) * 90 + 'px';
+    rise($('bP'), u - .6, 30); rise($('bP2'), u - 1.3, 30);
+    [...$('bF').children].forEach((c, i) => rise(c, u - 1.9 - i * .12, 20));
+  }
+  /* C: vision mission values strength (2 s each) */
+  if (t >= TL.C[0] && t < TL.C[1]) { const u = t - TL.C[0];
+    [...document.querySelectorAll('.cp')].forEach((p, i) => { const v = u - i * 2; p.style.display = v >= 0 && v < 2.6 ? 'block' : 'none'; p.style.zIndex = i + 1; if (v < 0) return;
+      const k = i === 0 ? 1 : eo5(seg(v, 0, .45)); p.style.clipPath = `inset(0 0 0 ${(1 - k) * 100}%)`;
+      p.querySelector('.tile img').style.transform = `scale(${1.15 - .1 * seg(v, 0, 2.5)}) translateX(${(1 - k) * 80}px)`;
+      rise(p.querySelector('.cpk'), v - .1, 20); slam(p.querySelector('.cph'), v - .15, 1.2); p.querySelector('.cpb').style.width = eo4(seg(v, .35, .7)) * 90 + 'px';
+      const pp = p.querySelector('.cpp'); if (i < 3) rise(pp, v - .4, 30); else { pp.style.opacity = 1; [...pp.children].forEach((c, j) => rise(c, v - .35 - j * .2, 40)); } });
+  }
+  /* D: leadership */
+  if (t >= TL.D[0] && t < TL.D[1]) { const u = t - TL.D[0];
+    const team = u >= 3.5 && u < 7.45; vis($('dCeo'), u < 3.95); $('dTeam').style.display = team ? 'block' : 'none';
+    const tdr = u >= 7; $('dTdr').style.display = tdr ? 'block' : 'none';
+    if (tdr) { const v = u - 7, k = eo5(seg(v, 0, .45)); $('dTdr').style.clipPath = `inset(0 0 0 ${(1 - k) * 100}%)`;
+      $('trH').querySelector('img').style.transform = `scale(${1.06 - .06 * seg(v, 0, 4)})`;
+      rise($('trK'), v - .15, 20); slam($('trT'), v - .2, 1.2); rise($('trS'), v - .4, 20); rise($('trB'), v - .55, 30);
+      [...document.querySelectorAll('.trt')].forEach((e, i) => { const f = eo4(seg(v, .7 + i * .1, 1.2 + i * .1)); e.style.opacity = f; e.style.transform = `translateY(${(1 - f) * 60}px) scale(${.92 + .08 * f})`; }); }
+    if (!team || u < 3.95) { const c = back(seg(u, .05, .6), 1.2); $('dCirc').style.transform = `scale(${lerp(.2, 1, c)})`; $('dRing').style.transform = `scale(${lerp(.5, 1, eo(seg(u, .2, 1)))}) rotate(${u * 10}deg)`; $('dRing').style.opacity = seg(u, .2, .5);
+      const ik = eo4(seg(u, .25, .85)); $('dImg').style.transform = `translateY(${(1 - ik) * 260}px)`; $('dImg').style.opacity = seg(u, .25, .4);
+      rise($('dK'), u - .2, 20); slam($('dN'), u - .3, 1.3); rise($('dT'), u - .6, 20); rise($('dB'), u - .9, 30); }
+    if (team) { const v = u - 3.5, k = eo5(seg(v, 0, .45));
+      const fi = Math.max(1, Math.min(120, 1 + Math.floor(v * 30)));
+      document.querySelectorAll('.vc').forEach(c => (c.dataset.fi = fi, c.getContext('2d')).drawImage($(`${c.dataset.v}_${VF(fi)}`), 0, 0, 465, 360)); $('dTeam').style.clipPath = `inset(${(1 - k) * 100}% 0 0 0)`;
+      rise($('dtK'), v - .1, 20); slam($('dtH'), v - .15, 1.2);
+      [...document.querySelectorAll('.dts')].forEach((e, i) => rise(e, v - .4 - i * .07, 24));
+      [...document.querySelectorAll('.tm')].forEach((e, i) => { const f = eo4(seg(v, .35 + (i % 8) * .06 + (i >> 3) * .15, .85 + (i % 8) * .06 + (i >> 3) * .15)); e.style.opacity = f; e.style.transform = `translateY(${(1 - f) * 60}px) rotateY(${(1 - f) * 70}deg)`; });
+    }
+  }
+  /* E: services */
+  if (t >= TL.E[0] && t < TL.E[1]) { const u = t - TL.E[0];
+    rise($('eK'), u - .1, 20); slam($('eH'), u - .15, 1.2);
+    [...document.querySelectorAll('.ec')].forEach((c, i) => { const k = wipeIn(c, u - .45 - i * .3, .55, 'up'); c.style.transform = `translateY(${(1 - k) * 80}px)`; c.querySelector('img').style.transform = `scale(${1.15 - .1 * seg(u, .4, 5)})`;
+      [...c.querySelectorAll('.ecc')].forEach((s, j) => { const p = eo4(seg(u, 1.0 + i * .3 + j * .12, 1.4 + i * .3 + j * .12)); s.style.opacity = p; s.style.transform = `translateX(${(1 - p) * -30}px)`; s.style.display = 'inline-block'; }); });
+  }
+  /* F: conferences carousel */
+  if (t >= TL.F[0] && t < TL.F[1]) { const u = t - TL.F[0]; scn = sCar; cam = cCar;
+    const st = (u - .9) / 1.0, base = Math.floor(st), fr = st - base;
+    const kf = st < 0 ? 0 : Math.min(NC - 1, base + eo5(clamp(fr * 2.2)));
+    RING.rotation.y = -kf / NC * PI * 2 + (1 - eo(seg(u, 0, 1.0))) * 1.2;
+    const k = eo(seg(u, 0, 1.0)), out = ei(seg(u, 8.6, 9.05));
+    cCar.position.set(0, lerp(5, .55, k) + out * 3, lerp(RR + 20, RR + 10.2, k) + out * 6); cCar.lookAt(0, lerp(-1, .15, k), RR - 2);
+    runEmbers(EC, t, { x: 0, y: 0, z: RR });
+    const idx = Math.round(clamp(kf, 0, NC - 1)), pj = CONF[idx][1], prev = CONF[Math.max(0, idx - 1)][1];
+    const fresh = idx === 0 || pj !== prev, lp = st < 0 ? seg(u, .5, .9) : (fresh && fr < .45 && base + 1 === idx ? eo4(seg(fr, 0, .45)) : 1);
+    $('fName').textContent = CONF_L[pj][0]; $('fSub').textContent = CONF_L[pj][1]; $('fNum').textContent = '0' + (pj + 1) + ' / 04';
+    $('fName').style.clipPath = `inset(0 0 ${(1 - lp) * 100}% 0)`; $('fName').style.transform = `translateY(${(1 - lp) * 40}px)`; $('fSub').style.opacity = lp;
+    rise($('fK'), u - .3, 20); rise($('fH'), u - .35, 30);
+    $('F').style.opacity = 1 - out;
+  }
+  /* G/H galleries */
+  const gal = (el, u, n, dur) => { rise(el.querySelector('.gk'), u - .1, 20); slam(el.querySelector('.gh'), u - .15, 1.15);
+    [...el.querySelectorAll('.gi')].forEach((g, i) => { const v = u - .35 - i * dur; g.style.display = v >= (i ? 0 : -1) && v < dur + .6 ? 'block' : 'none'; if (g.style.display === 'none') return;
+      g.style.background = i ? '' : 'transparent';
+      const m = g.querySelector('.gm'), s = g.querySelector('.gs'), c = g.querySelector('.gc');
+      const km = wipeIn(m, v, .5, i % 2 ? 'left' : 'up'); m.querySelector('img').style.transform = `scale(${1.16 - .12 * seg(v, 0, dur + .6)})`;
+      const ks = wipeIn(s, v - .15, .5, 'up'); s.querySelector('img').style.transform = `scale(${1.16 - .12 * seg(v, 0, dur + .6)})`;
+      [...c.children].forEach((e, j) => rise(e, v - .25 - j * .1, 30)); }); };
+  if (t >= TL.G[0] && t < TL.G[1]) gal($('G'), t - TL.G[0], 4, 1.8);
+  if (t >= TL.H[0] && t < TL.H[1]) gal($('H'), t - TL.H[0], 3, 2.0);
+  /* I: activations wall */
+  if (t >= TL.I[0] && t < TL.I[1]) { const u = t - TL.I[0]; scn = sWall; cam = cWall;
+    const pan = ease(seg(u, 3.5, 4.25)), k = eo(seg(u, 0, 1.6));
+    const cx = lerp(-7.2, 7.2, pan); cWall.position.set(cx + lerp(-3, 0, k), lerp(1.8, .2, k), lerp(5.5, 12.6, k) - Math.sin(pan * PI) * 1.2); cWall.lookAt(cx, .1, 0);
+    WT.forEach(o => { const d0 = o.gi ? 3.65 : 0, f = eo4(seg(u, d0 + o.d, d0 + o.d + .6)); o.g.rotation.x = (1 - f) * PI / 2; o.g.rotation.y = o.by; o.g.position.z = o.bz - (1 - f) * 3; o.g.position.y = o.y + Math.sin(t * 1.2 + o.x) * .04; o.g.scale.setScalar(Math.max(.001, f)); });
+    runEmbers(EW, t, { x: cx, y: 0, z: 4 });
+    rise($('iK'), u - .2, 20);
+    [$('iG0'), $('iG1')].forEach((g, gi) => { const v = u - (gi ? 3.85 : .3); const on = gi ? v >= 0 : u < 3.85; g.style.display = on ? 'block' : 'none'; if (!on) return;
+      slam(g.children[0], v, 1.15); [...g.querySelectorAll('.iLi')].forEach((e, j) => { rise(e, v - .5 - j * .18, 30); const o = WT[gi * 6 + j * 2], [sx, sy] = toScreen(cWall, o.x - 1.5, 1.0 - 2.2 - 1.0, o.bz); e.style.left = Math.max(60, sx) + 'px'; e.style.top = (sy + 26) + 'px'; });
+      if (!gi) g.style.opacity = 1 - seg(u, 3.5, 3.8); });
+  }
+  /* J: clients */
+  if (t >= TL.J[0] && t < TL.J[1]) { const u = t - TL.J[0];
+    rise($('jK'), u - .05, 20); slam($('jH'), u - .1, 1.15);
+    [...document.querySelectorAll('.jh')].forEach((e, i) => { const p = back(seg(u, .4 + i * .12, .85 + i * .12), 1.5); e.style.opacity = seg(u, .4 + i * .12, .5 + i * .12); e.style.transform = `scale(${lerp(.4, 1, p)})`; });
+    [...document.querySelectorAll('.jt')].forEach(e => { const d = .85 + (+e.dataset.r + +e.dataset.c) * .07, p = back(seg(u, d, d + .4), 1.3); e.style.opacity = seg(u, d, d + .08); e.style.transform = `scale(${lerp(.3, 1, p)})`; });
+  }
+  /* K: awards */
+  if (t >= TL.K[0] && t < TL.K[1]) { const u = t - TL.K[0]; scn = sAw; cam = cAw;
+    const k = eo(seg(u, 0, 2.2)); cAw.position.set(lerp(-5, 0, k) + Math.sin(u * .5) * .3, lerp(.4, .9, k), lerp(7.5, 11.5, k)); cAw.lookAt(lerp(-2.5, 0, k), .1, 0);
+    TRO.forEach((o, i) => { const f = eo4(seg(u, .2 + i * .18, .9 + i * .18)), dy = (1 - f) * -3.2, yaw = Math.sin(u * 1.1 + i) * .18;
+      o.m.position.y = -1.6 + o.h / 2 + dy; o.rf.position.y = -1.6 - o.h / 2 - dy; o.m.rotation.y = o.rf.rotation.y = yaw; o.m.material.opacity = f; o.rf.material.opacity = .18 * f;
+      o.sp.material.opacity = .55 * f; o.bk.material.opacity = .35 * f * (.85 + .15 * Math.sin(u * 3 + i)); });
+    runEmbers(EA, t, { x: 0, y: 1, z: 1 }, 10);
+    rise($('kK'), u - .2, 20); slam($('kH'), u - .35, 1.2);
+    [...document.querySelectorAll('.kcap')].forEach((el, i) => { const o = TRO[i], [sx, sy] = toScreen(cAw, o.x, -1.6, 0); el.style.left = sx + 'px'; el.style.top = (sy + 34) + 'px'; const p = eo4(seg(u, .9 + i * .18, 1.4 + i * .18)); el.style.opacity = p; el.style.transform = `translateX(-50%) translateY(${(1 - p) * 20}px)`; });
+  }
+  /* chapter indicator */
+  const ch = CHAP.find(([k]) => t >= TL[k][0] && t < TL[k][1]), cE = $('chap');
+  if (ch) { const st = TL[ch[0]][0], p = eo4(seg(t, st + .25, st + .7)); cE.style.display = 'flex'; cE.querySelector('.n').textContent = ch[1]; cE.querySelector('.t').textContent = ch[2];
+    cE.style.opacity = p; cE.style.transform = `translateX(${(1 - p) * 40}px)`; cE.style.color = ch[0] === 'J' ? '#001a4f' : '#fff'; cE.querySelector('.n').style.color = ch[0] === 'J' ? '#00a89a' : ''; }
+  else cE.style.display = 'none';
+  /* wipes */
+  const w1 = $('w1'), w2 = $('w2'); let on = false;
+  WIPES.forEach(s => { if (t >= s - .02 && t < s + .55) { on = true; const a = eo4(seg(t, s, s + .25)), b = ei(seg(t, s + .25, s + .5)), a2 = eo4(seg(t, s + .05, s + .3)), b2 = ei(seg(t, s + .28, s + .55));
+    w1.style.cssText = `background:#00c4b4;left:-60px;width:2040px;top:${lerp(1100, -60, a) - b * 1300}px;height:1200px`; w2.style.cssText = `background:#003da7;left:-60px;width:2040px;top:${lerp(1100, -60, a2) - b2 * 1300}px;height:1200px`; } });
+  if (!on) w1.style.cssText = w2.style.cssText = 'display:none';
+  $('fade').style.opacity = 1 - seg(t, 0, .2) + seg(t, D - .8, D);
+  if (scn) renderer.render(scn, cam); else if (PLATE) renderer.clear();
+};
+
+document.fonts.ready.then(() => seek(0)); seek(0);
+if (!RENDER) {
+  const st = $('stage'), au = $('music'); $('ui').style.display = 'flex';
+  const fit = () => { const s = Math.min(innerWidth / W, (innerHeight - 52) / H); st.style.transform = `scale(${s})`; st.style.left = ((innerWidth - W * s) / 2) + 'px'; st.style.top = ((innerHeight - 52 - H * s) / 2) + 'px'; };
+  addEventListener('resize', fit); fit();
+  $('pp').onclick = () => { if (au.paused) { au.play(); $('pp').textContent = 'Pause'; } else { au.pause(); $('pp').textContent = 'Play'; } };
+  $('scrub').oninput = e => { au.currentTime = e.target.value / 1000 * D; };
+  (function loop() { const t = au.currentTime; seek(t); if (!au.paused) $('scrub').value = t / D * 1000; requestAnimationFrame(loop); })();
+}
+}
+</script></body></html>
