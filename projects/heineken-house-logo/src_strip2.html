@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Heineken House - 4680x600</title>
+<html lang="en"><head><meta charset="utf-8"><title>Heineken House - 4860x600</title>
 <style>
 /* Layout and green taken from the supplied 1920x128 strip; logo colours from the logo PDF (white, red #ED1C24). */
 *{margin:0;padding:0}
 html,body{background:#000;overflow:hidden;width:100%;height:100%}
-#stage{position:absolute;left:0;top:0;width:4680px;height:600px;overflow:hidden;transform-origin:0 0;background:#006E17}
+#stage{position:absolute;left:0;top:0;width:4860px;height:600px;overflow:hidden;transform-origin:0 0;background:#006E17}
 #stage svg,#stage canvas,#stage img{position:absolute;left:0;top:0}
 </style></head><body>
-<div id="stage"><svg id="lg" width="4680" height="600" viewBox="0 0 4680 600"></svg><img id="icons" src="data:image/png;base64,__ICONS__" style="left:4221px;top:117px;width:319px;height:122px"></div>
+<div id="stage"><svg id="lg" width="4860" height="600" viewBox="0 0 4860 600"></svg><img id="icons" src="data:image/png;base64,__ICONS__" style="left:4371px;top:117px;width:319px;height:122px"></div>
 <script type="module">
 __THREE__
 {
 const DATA = __DATA__;
-const W = 4680, H = 600, D = 12;
+const W = 4860, H = 600, D = 12;
 window.VIDEO = { w: W, h: H, duration: D };
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg = (t, a, b) => clamp((t - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k, PI = Math.PI;
 const eo = x => 1 - Math.pow(1 - clamp(x), 3), eo4 = x => 1 - Math.pow(1 - clamp(x), 4), eo5 = x => 1 - Math.pow(1 - clamp(x), 5);
@@ -23,11 +23,11 @@ const STAR_C = [521.6, 216.5];
 // slots measured from the supplied strip (x2): kind, centre x, top-left of lockup in px, scale (px per PDF unit), start time (centre-out)
 const HEI = { x0: 413, y0: 178, w: 217, h: 119 }, HOU = { x0: 211, y0: 155, w: 420, h: 283 };
 const SLOTS = [
-  { kind: 'hei', left: 141, top: 104, k: 3.293, t0: .75 },
-  { kind: 'hou', left: 997, top: 93, k: 1.465, t0: .45 },
-  { kind: 'hei', left: 1753, top: 104, k: 3.293, t0: .15 },
-  { kind: 'hou', left: 2609, top: 93, k: 1.465, t0: .45 },
-  { kind: 'hei', left: 3365, top: 104, k: 3.293, t0: .75 }];
+  { kind: 'hei', left: 166, top: 104, k: 3.293, t0: .75 },
+  { kind: 'hou', left: 1047, top: 93, k: 1.465, t0: .45 },
+  { kind: 'hei', left: 1828, top: 104, k: 3.293, t0: .15 },
+  { kind: 'hou', left: 2709, top: 93, k: 1.465, t0: .45 },
+  { kind: 'hei', left: 3490, top: 104, k: 3.293, t0: .75 }];
 
 /* ---------------- 2D (SVG) ---------------- */
 const NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('lg');
