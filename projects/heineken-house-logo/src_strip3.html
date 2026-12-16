@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Heineken House - 4608x600</title>
+<style>
+/* Layout and green taken from the supplied 1920x128 strip; logo colours from the logo PDF (white, red #ED1C24). */
+*{margin:0;padding:0}
+html,body{background:#000;overflow:hidden;width:100%;height:100%}
+#stage{position:absolute;left:0;top:0;width:4608px;height:600px;overflow:hidden;transform-origin:0 0;background:#006E17}
+#stage svg,#stage canvas,#stage img{position:absolute;left:0;top:0}
+</style></head><body>
+<div id="stage"><svg id="lg" width="4608" height="600" viewBox="0 0 4608 600"></svg><img id="icons" src="data:image/png;base64,__ICONS__" style="left:4157px;top:117px;width:319px;height:122px"></div>
+<script type="module">
+__THREE__
+{
+const DATA = __DATA__;
+const W = 4608, H = 600, D = 12;
+window.VIDEO = { w: W, h: H, duration: D };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg = (t, a, b) => clamp((t - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k, PI = Math.PI;
+const eo = x => 1 - Math.pow(1 - clamp(x), 3), eo4 = x => 1 - Math.pow(1 - clamp(x), 4), eo5 = x => 1 - Math.pow(1 - clamp(x), 5);
+const eio = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const back = (x, c = 1.7) => { x = clamp(x); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const WHITE = '#FFFFFF', RED = '#ED1C24';
+const STAR_C = [521.6, 216.5];
+// slots measured from the supplied strip (x2): kind, centre x, top-left of lockup in px, scale (px per PDF unit), start time (centre-out)
+const HEI = { x0: 413, y0: 178, w: 217, h: 119 }, HOU = { x0: 211, y0: 155, w: 420, h: 283 };
+const SLOTS = [
+  { kind: 'hei', left: 132, top: 104, k: 3.293, t0: .75 },
+  { kind: 'hou', left: 977, top: 93, k: 1.465, t0: .45 },
+  { kind: 'hei', left: 1722, top: 104, k: 3.293, t0: .15 },
+  { kind: 'hou', left: 2567, top: 93, k: 1.465, t0: .45 },
+  { kind: 'hei', left: 3312, top: 104, k: 3.293, t0: .75 }];
+
+/* ---------------- 2D (SVG) ---------------- */
+const NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('lg');
+const el = (tag, attrs, parent = svg) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+const defs = el('defs', {});
+let rs = 7; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+SLOTS.forEach((s, i) => {
+  const B = s.kind === 'hei' ? HEI : HOU;
+  s.sx = s.left + (STAR_C[0] - B.x0) * s.k; s.sy = s.top + (STAR_C[1] - B.y0) * s.k; // star centre in px
+  const g = el('g', { transform: `translate(${s.left} ${s.top}) scale(${s.k}) translate(${-B.x0} ${-B.y0})` });
+  const u = 1 / s.k; // one screen pixel in PDF units
+  // landing burst
+  s.ring = el('circle', { cx: STAR_C[0], cy: STAR_C[1], fill: 'none', stroke: WHITE }, g);
+  s.sparks = Array.from({ length: 18 }, (_, j) => ({ a: rnd() * 2 * PI, d: (s.kind === 'hei' ? 50 : 70) + rnd() * 70, r: (1.6 + rnd() * 2.4) * u, dl: rnd() * .12, e: el('circle', { fill: j % 3 === 0 ? RED : WHITE }, g) }));
+  s.u = u;
+  if (s.kind === 'hou') {
+    const glyph = d => { const gg = el('g', {}, g); return { fill: el('path', { d, fill: WHITE }, gg),
+      line: el('path', { d, fill: 'none', stroke: WHITE, 'stroke-width': 2.2 * u, 'stroke-linejoin': 'round', pathLength: 1, 'stroke-dasharray': '1 1' }, gg) }; };
+    s.H = glyph(DATA.H); s.house = DATA.house.map(glyph);
+    const uc = el('clipPath', { id: 'uc' + i }, defs); s.ucr = el('rect', { x: 405, y: 400, height: 60, width: 0 }, uc);
+    el('path', { d: DATA.under, fill: WHITE, 'clip-path': `url(#uc${i})` }, g);
+  }
+  const wc = el('clipPath', { id: 'wc' + i }, defs); el('rect', { x: 400, y: 252, width: 250, height: 48 }, wc);
+  const wg = el('g', { 'clip-path': `url(#wc${i})` }, g); s.word = DATA.word.map(d => el('path', { d, fill: WHITE }, wg));
+  s.est = el('path', { d: DATA.est, fill: WHITE }, g); s.y1873 = el('path', { d: DATA.y1873, fill: WHITE }, g); s.reg = el('path', { d: DATA.reg, fill: WHITE }, g);
+});
+const icons = document.getElementById('icons');
+
+/* ---------------- 3D stars: one camera per star (no wide-angle stretching) ---------------- */
+const renderer = new WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.setClearColor(0, 0); renderer.autoClear = false;
+renderer.outputColorSpace = SRGBColorSpace; renderer.toneMapping = NoToneMapping; renderer.setScissorTest(true);
+document.getElementById('stage').insertBefore(renderer.domElement, icons);
+const scene = new Scene();
+scene.add(new HemisphereLight(0xffffff, 0x330000, 1.2));
+const key = new DirectionalLight(0xffffff, 2.2); key.position.set(-3, 4, 6); scene.add(key);
+const FOV = 20, DIST = (H / 2) / Math.tan(FOV / 2 * PI / 180), VPW = 1400;
+const cam = new PerspectiveCamera(FOV, VPW / H, 1, 20000); cam.position.set(0, 0, DIST); cam.lookAt(0, 0, 0);
+function shapes(d) { const sp = new ShapePath(), tk = d.match(/[MLCZ]|-?[\d.]+/g); let i = 0, c = '';
+  const pt = () => { const x = parseFloat(tk[i++]), y = parseFloat(tk[i++]); return [x - STAR_C[0], -(y - STAR_C[1])]; };
+  while (i < tk.length) { if (/[MLCZ]/.test(tk[i])) c = tk[i++];
+    if (c === 'M') { sp.moveTo(...pt()); c = 'L'; } else if (c === 'L') sp.lineTo(...pt()); else if (c === 'C') { const a = pt(), b = pt(), e = pt(); sp.bezierCurveTo(...a, ...b, ...e); } else if (c === 'Z') { const p = sp.currentPath; if (p && p.curves.length) p.closePath(); } }
+  return sp.toShapes(true); }
+const mk = (d, depth, bevel) => { const geo = new ExtrudeGeometry(shapes(d), { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * .6, bevelSegments: 5, curveSegments: 8 }); return geo; };
+const gW = mk(DATA.starW, 13.8, 1.6); gW.translate(0, 0, -13.8);
+const gR = mk(DATA.starR, 13.8, 2); gR.translate(0, 0, 2.8 - 13.8);
+const mW = [new MeshBasicMaterial({ color: WHITE }), new MeshStandardMaterial({ color: WHITE, roughness: .35 })];
+const mR = [new MeshBasicMaterial({ color: RED }), new MeshStandardMaterial({ color: RED, roughness: .3, metalness: .05 })];
+const gGl = new ShapeGeometry(shapes(DATA.starR), 8);
+SLOTS.forEach(s => {
+  s.star = new Group(); s.star.add(new Mesh(gW, mW), new Mesh(gR, mR));
+  s.glm = new ShaderMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { u: { value: -3 }, k: { value: 0 } },
+    vertexShader: 'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+    fragmentShader: 'uniform float u; uniform float k; varying vec2 p; void main(){ float x = (p.x + p.y * .55) / 82.; float a = exp(-pow((x - u) * 7., 2.)) * k; gl_FragColor = vec4(vec3(a), a); }' });
+  const gl = new Mesh(gGl, s.glm); gl.position.z = 5; s.star.add(gl);
+  s.holder = new Group(); s.holder.add(s.star); s.holder.scale.setScalar(s.k);
+});
+
+/* ---------------- timeline ---------------- */
+const draw = (G, t, t0, dur) => { const k = seg(t, t0, t0 + dur), f = seg(t, t0 + dur * .55, t0 + dur + .35);
+  G.line.setAttribute('stroke-dashoffset', 1 - eio(k)); G.line.style.opacity = k > 0 ? 1 - f : 0; G.fill.style.opacity = eo(f); };
+window.seek = function (t) {
+  t = clamp(t, 0, D - 1e-6);
+  renderer.setScissor(0, 0, W, H); renderer.setViewport(0, 0, W, H); renderer.clear();
+  SLOTS.forEach((s, i) => {
+    const T = t - s.t0; // local time: star starts at 0
+    /* 3D star flies in from depth with one clean turn, lands, then breathes */
+    const k = seg(T, 0, 1.5), e = eo4(k);
+    const sway = Math.sin((t - 2.6) * 1.05 + i * .9) * .16 * seg(T, 2.2, 3.4);
+    s.star.rotation.set(lerp(.55, 0, e), lerp(-2 * PI, 0, eo5(k)) + sway, lerp(-.25, 0, e));
+    const land = T - 1.47, bump = land > 0 ? Math.exp(-land * 6) * Math.sin(land * 22) * .05 : 0;
+    s.holder.position.set(0, H / 2 - s.sy, lerp(-7500, 0, e)); s.holder.scale.setScalar(s.k * (1 + bump));
+    // glint wave travelling along the strip
+    const gl = [3.6, 6.6, 9.6].map(a => seg(t, a + i * .14, a + i * .14 + .8)).find(x => x > 0 && x < 1);
+    s.glm.uniforms.u.value = gl !== undefined ? lerp(-1.3, 1.3, eio(gl)) : -3; s.glm.uniforms.k.value = gl !== undefined ? .55 : 0;
+    if (k > 0) { scene.add(s.holder); const vx = Math.round(s.sx - VPW / 2);
+      renderer.setViewport(vx, 0, VPW, H); renderer.setScissor(vx, 0, VPW, H); renderer.render(scene, cam); scene.remove(s.holder); }
+    /* landing burst */
+    const r1 = seg(T, 1.47, 2.3);
+    s.ring.setAttribute('r', lerp(38, s.kind === 'hei' ? 75 : 120, eo(r1))); s.ring.setAttribute('stroke-width', lerp(2.4, 0, r1) * s.u); s.ring.style.opacity = r1 > 0 && r1 < 1 ? 1 : 0;
+    s.sparks.forEach(sp => { const q = seg(T, 1.47 + sp.dl, 2.4 + sp.dl), dd = lerp(36, sp.d, eo4(q));
+      sp.e.setAttribute('cx', STAR_C[0] + Math.cos(sp.a) * dd); sp.e.setAttribute('cy', STAR_C[1] + Math.sin(sp.a) * dd + q * q * 10);
+      sp.e.setAttribute('r', sp.r * (1 - q * .7)); sp.e.style.opacity = q > 0 && q < 1 ? 1 - q * q : 0; });
+    /* House slots: write-on script + brushed underline */
+    if (s.kind === 'hou') {
+      draw(s.H, T, 1.0, 1.0);
+      s.house.forEach((G, j) => draw(G, T, 1.5 + [0, .22, .3, .45, .6][j], .8));
+      s.ucr.setAttribute('width', eo5(seg(T, 2.55, 3.25)) * 230);
+    }
+    /* wordmark letters rise, EST. 1873 slides out from the star, (R) pops */
+    const w0 = s.kind === 'hei' ? 1.35 : 2.75;
+    s.word.forEach((p, j) => { const q = seg(T, w0 + j * .06, w0 + .55 + j * .06); p.setAttribute('transform', `translate(0 ${(1 - back(q, 1.4)) * 48})`); });
+    const sk = eo4(seg(T, w0 + .55, w0 + 1.15));
+    s.est.setAttribute('transform', `translate(${(1 - sk) * 14} 0)`); s.est.style.opacity = sk;
+    s.y1873.setAttribute('transform', `translate(${(1 - sk) * -14} 0)`); s.y1873.style.opacity = sk;
+    const rk = back(seg(T, w0 + .9, w0 + 1.35), 2); s.reg.setAttribute('transform', `translate(624.6 261.6) scale(${Math.max(0, rk)}) translate(-624.6 -261.6)`); s.reg.style.opacity = seg(T, w0 + .9, w0 + .95);
+  });
+  const ik = eo4(seg(t, 4.0, 4.6)); icons.style.opacity = ik; icons.style.transform = `translateX(${(1 - ik) * 30}px)`;
+};
+seek(0);
+if (!location.search.includes('render')) { const st = document.getElementById('stage'); const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H); st.style.transform = `scale(${s})`; st.style.left = (innerWidth - W * s) / 2 + 'px'; st.style.top = (innerHeight - H * s) / 2 + 'px'; };
+  addEventListener('resize', fit); fit(); const t0 = performance.now(); (function loop() { seek(((performance.now() - t0) / 1000) % D); requestAnimationFrame(loop); })(); }
+}
+</script></body></html>
