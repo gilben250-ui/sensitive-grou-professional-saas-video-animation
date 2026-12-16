@@ -8,7 +8,7 @@
       4. Open "00 MASTER - SENSITIVE Profile Film" and save the project (File > Save As).
 
     WHAT YOU GET
-      - 00 MASTER comp (1920x1080, 30 fps, 78 s) with section markers, music, and the
+      - 00 MASTER comp (film size from the data, 30 fps, 78 s) with section markers, music, and the
         3D plate (logo spin, conference carousel, activations wall) at the bottom.
       - One precomp per section. Every text is a live text layer, every photo / logo /
         shape is its own layer, all animation is keyframed (position, scale, rotation,
@@ -166,7 +166,7 @@
     }
 
     /* ------------------------------ MASTER ------------------------------ */
-    var master = proj.items.addComp("00 MASTER - SENSITIVE Profile Film", FILM.w, FILM.h, 1, FILM.dur, FILM.fps);
+    var master = proj.items.addComp("00 MASTER - " + (FILM.title || "SENSITIVE Profile Film"), FILM.w, FILM.h, 1, FILM.dur, FILM.fps);
     master.parentFolder = fRoot; master.bgColor = [0, 0, 0];
     var bg = master.layers.addSolid([0, 0, 0], "BG black", FILM.w, FILM.h, 1, FILM.dur); bg.locked = true;
     var plate = imp(FILM.plate);

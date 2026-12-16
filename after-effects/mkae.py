@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Turn bake.json (DOM animation tracks) into an After Effects package:
    Footage/ (images, graphics, video, plate, audio), Fonts/, data file + builder JSX."""
-import json, os, re, math, base64, glob, shutil, hashlib, subprocess
+import json, os, re, sys, math, base64, glob, shutil, hashlib, subprocess
 import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SG = os.path.join(HERE, '..', 'film')
-BAKE = os.path.join(HERE, '..', 'build', 'bake')
-PKG = os.path.join(HERE, 'package')
+# usage: mkae.py [bakeDir] [packageDir] [title] [referenceName]
+BAKE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'build', 'bake')
+PKG = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'package')
+TITLE = sys.argv[3] if len(sys.argv) > 3 else 'SENSITIVE Profile Film'
+REFN = sys.argv[4] if len(sys.argv) > 4 else 'SENSITIVE_Profile_Film_v6_REFERENCE.mp4'
 FPS = 30
 
 d = json.load(open(f'{BAKE}/bake.json'))
@@ -29,6 +32,7 @@ for f in sorted(glob.glob(f'{SG}/assets/*')) + [f'{SG}/word_color.svg', f'{SG}/w
     h = len(b) >> 1; mids[f'{len(b)}:{b[h:h+60]}'] = f
 
 def svg_to_png(svg, out, w, h):
+    svg, out = os.path.abspath(svg), os.path.abspath(out)
     js = f"""
 const {{ chromium }} = require('playwright');
 (async () => {{ const b = await chromium.launch(); const p = await b.newPage({{ viewport: {{ width: {w}, height: {h} }}, deviceScaleFactor: 1 }});
@@ -95,11 +99,12 @@ def channel(frames_rel, vals, tol, nd=3):
 def rot2(x, y, deg):
     a = math.radians(deg); return x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
 
-FULL = [-1000, -1000, 3920, 3080, 0]
+SW, SH = d.get('w', 1920), d.get('h', 1080)
+FULL = [-1000, -1000, SW + 2000, SH + 2000, 0]
 def clip_of(fr):
     c = fr[8]
     if not c: return None
-    if c[0] <= 0.5 and c[1] <= 0.5 and c[0] + c[2] >= 1919.5 and c[1] + c[3] >= 1079.5 and c[4] == 0: return None
+    if c[0] <= 0.5 and c[1] <= 0.5 and c[0] + c[2] >= SW - .5 and c[1] + c[3] >= SH - .5 and c[4] == 0: return None
     return c
 
 # ---------------------------------------------------------------- group (top-level) naming
@@ -249,8 +254,8 @@ for g in groups: del g['z']
 
 nkeys = sum(sum(len(v) if isinstance(v, list) else 0 for v in l['ch'].values()) for g in groups for l in g['layers'])
 print('groups', [(g['name'], len(g['layers'])) for g in groups], 'keys', nkeys)
-DATA = {'fps': FPS, 'w': 1920, 'h': 1080, 'dur': d['duration'], 'groups': groups,
-        'plate': 'Plates/3D_Plate_logo_carousel_wall.mp4', 'music': 'Audio/Music_Bongololo_78s.wav', 'ref': 'Reference/SENSITIVE_Profile_Film_v6_REFERENCE.mp4'}
+DATA = {'fps': FPS, 'w': SW, 'h': SH, 'title': TITLE, 'dur': d['duration'], 'groups': groups,
+        'plate': 'Plates/3D_Plate_logo_carousel_wall.mp4', 'music': 'Audio/Music_Bongololo_78s.wav', 'ref': 'Reference/' + REFN}
 os.makedirs(f'{PKG}/Scripts', exist_ok=True)
 open(f'{PKG}/Scripts/film_data.jsxinc', 'w').write('var FILM = ' + json.dumps(DATA, separators=(',', ':')) + ';\n')
 print('data', os.path.getsize(f'{PKG}/Scripts/film_data.jsxinc') // 1024, 'KB')

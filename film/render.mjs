@@ -15,7 +15,7 @@ await probe.waitForFunction(() => window.VIDEO && typeof window.seek === 'functi
 const V = await probe.evaluate(() => window.VIDEO);
 await probe.close();
 async function openPage() {
-  const page = await browser.newPage({ viewport: { width: V.w, height: V.h }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: V.w, height: V.h }, deviceScaleFactor: +(process.env.SCALE || 1) });
   page.on('pageerror', e => console.error('PAGE ERROR', e.message));
   await page.goto(url);
   await page.waitForFunction(() => window.VIDEO && typeof window.seek === 'function');

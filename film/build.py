@@ -3,7 +3,8 @@ b64=lambda f:base64.b64encode(open(f,'rb').read()).decode()
 import sys
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 three=open('../node_modules/three/build/three.module.js').read(); three=three[:three.rfind('export {')]
-src=open('src.html').read()
+WALL=len(sys.argv)>1 and sys.argv[1]=='wall'
+src=open('wall.src.html' if WALL else 'src.html').read()
 imgs=''
 for f in sorted(glob.glob('assets/*')):
     n=os.path.basename(f); i=n.rsplit('.',1)[0]; mt='image/png' if n.endswith('png') else 'image/jpeg'
@@ -14,4 +15,4 @@ src=src.replace('__ANTON__',b64('anton.woff2')).replace('__JAK__',b64('jakarta.w
 src=src.replace('__WORDC__','data:image/svg+xml;base64,'+b64('word_color.svg')).replace('__WORDR__','data:image/svg+xml;base64,'+b64('word_rev.svg'))
 src=src.replace('__SHAPES__',open('shapes.json').read()).replace('__IMGS__',imgs)
 src=src.replace('__THREE__',three)
-open('sensitive-profile-film.html','w').write(src); print(len(src)//1024,'KB')
+open('sensitive-profile-film-wall.html' if WALL else 'sensitive-profile-film.html','w').write(src); print(len(src)//1024,'KB')

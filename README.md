@@ -37,6 +37,18 @@ ffmpeg -i build/film_silent.mp4 -i film/music/track78.wav -map 0:v -map 1:a \
 - **Stills:** `node film/render.mjs film/sensitive-profile-film.html build/still.jpg --stills 12,40`
 - **3D-only plate:** set `Q='&plate'` before the render command.
 
+## LED wall version (15 × 4 m)
+
+`film/wall.src.html` is the same 78 s film re-laid out for a 3840×1024 LED wall (3.75:1, P3.9).
+
+```bash
+python3 film/build.py wall                  # creates film/sensitive-profile-film-wall.html
+node film/render.mjs film/sensitive-profile-film-wall.html build/wall.mp4 30 2 4
+```
+
+For another pixel pitch with the same shape, set `SCALE` before the render, for example `SCALE=1.5` for 5760×1536 (P2.6). The After Effects version uses the same three commands as below, run on the wall HTML, plus extra arguments for `mkae.py`:
+`python3 after-effects/mkae.py build/bake-wall <packageDir> "SENSITIVE Profile Film - LED Wall 15x4m" <referenceName>.mp4`
+
 ## After Effects project
 
 ```bash

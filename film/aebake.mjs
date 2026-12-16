@@ -15,7 +15,8 @@ page.on('pageerror', e => console.error('PAGE ERROR', e.message));
 await page.goto(url);
 await page.waitForFunction(() => window.VIDEO && typeof window.seek === 'function');
 await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode().catch(() => {}))); });
-const D = await page.evaluate(() => window.VIDEO.duration);
+const { duration: D, w: VW, h: VH } = await page.evaluate(() => window.VIDEO);
+await page.setViewportSize({ width: VW, height: VH }); await page.evaluate(() => window.seek(0));
 const NF = process.env.LIMIT ? +process.env.LIMIT : Math.round(D * FPS);
 const F0 = +(process.env.F0 || 0);
 
@@ -156,7 +157,7 @@ for (const [k, tr] of Object.entries(tracks)) {
   if (!info || info.w < 1 || info.h < 1) { tr.skip = true; await page.evaluate(() => window.__aeRestore && window.__aeRestore()); continue; }
   const pad = info.shadow ? 60 : 2;
   const x = Math.max(0, Math.floor(info.x - pad)), y = Math.max(0, Math.floor(info.y - pad));
-  const x2 = Math.min(1920, Math.ceil(info.x + info.w + pad)), y2 = Math.min(1080, Math.ceil(info.y + info.h + pad));
+  const x2 = Math.min(VW, Math.ceil(info.x + info.w + pad)), y2 = Math.min(VH, Math.ceil(info.y + info.h + pad));
   const file = `box_${String(++nb).padStart(3, '0')}.png`;
   if (x2 - x >= 1 && y2 - y >= 1) await page.screenshot({ path: path.join(outDir, 'boxes', file), clip: { x, y, width: x2 - x, height: y2 - y }, omitBackground: true });
   else tr.skip = true;
@@ -165,6 +166,6 @@ for (const [k, tr] of Object.entries(tracks)) {
   tr.png = file; tr.ref = { f: best[0], cx: best[1], cy: best[2], sx: best[3], sy: best[4], rot: best[5], px: (x + x2) / 2, py: (y + y2) / 2, pw: x2 - x, ph: y2 - y };
 }
 console.log('boxes', nb);
-writeFileSync(path.join(outDir, 'bake.json'), JSON.stringify({ fps: FPS, frames: NF, duration: D, tops, meta, names, tracks }));
+writeFileSync(path.join(outDir, 'bake.json'), JSON.stringify({ fps: FPS, frames: NF, duration: D, w: VW, h: VH, tops, meta, names, tracks }));
 console.log('done', ((Date.now() - t0) / 1000).toFixed(0) + 's', Object.keys(tracks).length, 'tracks');
 await browser.close();
