@@ -7,8 +7,9 @@
 .circ{position:absolute;left:1920px;top:128px;width:0;height:0;border-radius:50%;transform:translate(-50%,-50%)}
 #cT{background:#00C4B4}#cW{background:#FFFFFF}
 #stage canvas{position:absolute;left:0;top:0}
+#bgfx{position:absolute;inset:0}#bgfx div{position:absolute;height:2px;border-radius:2px}
 </style></head><body>
-<div id="stage"><div class="circ" id="cT"></div><div class="circ" id="cW"></div></div>
+<div id="stage"><div class="circ" id="cT"></div><div class="circ" id="cW"></div><div id="bgfx"></div></div>
 <script type="module">
 __THREE__
 {
@@ -63,6 +64,13 @@ const topY = parts.filter(p => p.it.line === 0)[0].home.y - ctr.y, botY = parts.
 // thin light edges that lead each wordmark wipe
 const edge = col => { const m = new Mesh(new BoxGeometry(.05, 1.25, .5), new MeshBasicMaterial({ color: col })); scene.add(m); return m; };
 const eTop = edge(TEAL), eBot = edge(WHITE);
+/* background detail (brand colours only): drifting light lines either side of the logo + fine edge rules */
+const rng = s => () => (s = (s + 0x6D2B79F5) | 0, s = Math.imul(s ^ (s >>> 15), 1 | s), s ^= s + Math.imul(s ^ (s >>> 7), 61 | s), ((s ^ (s >>> 14)) >>> 0) / 4294967296);
+const RG = rng(5), LINES = [], fx = $('bgfx');
+for (let i = 0; i < 16; i++) { const e = document.createElement('div'); fx.appendChild(e);
+  LINES.push({ e, side: i % 2 ? 1 : -1, y: 24 + RG() * 208, len: 140 + RG() * 420, x0: RG(), v: 40 + RG() * 70, teal: RG() < .6 }); }
+const rule = (top) => { const e = document.createElement('div'); e.style.top = top + 'px'; e.style.height = '3px'; fx.appendChild(e); return e; };
+const ruleT = rule(14), ruleB = rule(239);
 
 const cam = new PerspectiveCamera(12, W / H, .05, 300);
 const T = new Vector3();
@@ -96,6 +104,15 @@ window.seek = function (t) {
   [M.botF, M.botS].forEach(m => m.color.setHex(t >= 11.06 && t < 11.4 ? WHITE : TEAL));
   hemi.groundColor.setHex(onWhite ? TEAL : BLUE);
   const pop = t > 11 ? 1 + .04 * Math.sin(PI * seg(t, 11.0, 11.8)) : 1; LOGO.scale.setScalar(pop);
+  { const span = W / 2 - 760, a = sm(seg(t, .8, 2.5));
+    LINES.forEach(L => { const d = ((L.x0 * span + L.v * t) % span), x = W / 2 + L.side * (760 + d);
+      const fade = Math.min(1, d / 200, (span - d) / 260);
+      L.e.style.width = L.len + 'px'; L.e.style.left = (L.side > 0 ? x : x - L.len) + 'px'; L.e.style.top = L.y + 'px';
+      L.e.style.background = L.teal ? '#00C4B4' : (onWhite ? '#003DA7' : '#FFFFFF'); L.e.style.opacity = a * fade * .9; });
+    const rk = ease(seg(t, 5.2, 7.6)), rw = rk * (W / 2 - 820);
+    [ruleT, ruleB].forEach((e, i) => { e.style.left = (W / 2 - 820 - rw) + 'px'; e.style.width = (1640 + 2 * rw) + 'px';
+      e.style.background = i ? '#00C4B4' : (onWhite ? '#003DA7' : '#FFFFFF'); e.style.opacity = rk > 0 ? 1 : 0;
+      e.style.clipPath = `inset(0 0 0 0)`; e.style.maskImage = 'linear-gradient(90deg,transparent 0,#000 12%,#000 43%,transparent 43.5%,transparent 56.5%,#000 57%,#000 88%,transparent 100%)'; }); }
   renderer.domElement.style.opacity = sm(seg(t, 0, .8));
   renderer.render(scene, cam);
 };
