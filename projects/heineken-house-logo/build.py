@@ -14,6 +14,6 @@ D = {'H': H, 'house': [o, oin, u, s_, e], 'under': under, 'starW': starW, 'starR
 three = open('../../node_modules/three/build/three.module.js').read(); three = three[:three.rfind('export {')]
 import sys, base64
 V = (sys.argv[1:] or [''])[0]; STRIP = V.startswith('strip')
-out = open({'strip': 'src_strip.html', 'strip2': 'src_strip2.html', 'strip3': 'src_strip3.html'}.get(V, 'src.html')).read().replace('__DATA__', json.dumps(D)).replace('__THREE__', three)
+out = open({'strip': 'src_strip.html', 'strip2': 'src_strip2.html', 'strip3': 'src_strip3.html', 'strip4': 'src_strip4.html'}.get(V, 'src.html')).read().replace('__DATA__', json.dumps(D)).replace('__THREE__', three)
 if STRIP: out = out.replace('__ICONS__', base64.b64encode(open('icons_2x.png', 'rb').read()).decode())
-open({'strip': 'heineken-strip.html', 'strip2': 'heineken-strip2.html', 'strip3': 'heineken-strip3.html'}.get(V, 'heineken-house.html'), 'w').write(out); print(len(out) // 1024, 'KB')
+open({'strip': 'heineken-strip.html', 'strip2': 'heineken-strip2.html', 'strip3': 'heineken-strip3.html', 'strip4': 'heineken-strip4.html'}.get(V, 'heineken-house.html'), 'w').write(out); print(len(out) // 1024, 'KB')
