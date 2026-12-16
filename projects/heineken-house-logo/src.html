@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Heineken House - Logo Animation (alpha)</title>
+<style>
+/* Colours from the supplied logo PDF only: white #FFFFFF, star red #ED1C24. Background is transparent. */
+*{margin:0;padding:0}
+html,body{background:transparent;overflow:hidden;width:100%;height:100%}
+body.preview{background:#00843A} /* preview only: the PDF's green, never rendered */
+#stage{position:absolute;left:0;top:0;width:3840px;height:2160px;overflow:hidden;transform-origin:0 0}
+#stage svg,#stage canvas{position:absolute;left:0;top:0}
+</style></head><body>
+<div id="stage"><svg id="lg" width="3840" height="2160"></svg></div>
+<script type="module">
+__THREE__
+{
+const DATA = __DATA__;
+const W = 3840, H = 2160, D = 10;
+window.VIDEO = { w: W, h: H, duration: D };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg = (t, a, b) => clamp((t - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k, PI = Math.PI;
+const eo = x => 1 - Math.pow(1 - clamp(x), 3), eo4 = x => 1 - Math.pow(1 - clamp(x), 4), eo5 = x => 1 - Math.pow(1 - clamp(x), 5);
+const eio = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const back = (x, c = 1.7) => { x = clamp(x); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const WHITE = '#FFFFFF', RED = '#ED1C24';
+// logo box in PDF units -> stage pixels
+const VB = { x: 205, y: 150, w: 435, h: 295 }, S = 1500 / VB.h, OX = (W - VB.w * S) / 2, OY = (H - VB.h * S) / 2;
+const px = (x, y) => [OX + (x - VB.x) * S, OY + (y - VB.y) * S];
+const STAR_C = [521.6, 216.5];
+
+/* ---------------- 2D layer (SVG in PDF units) ---------------- */
+const NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('lg');
+svg.setAttribute('viewBox', `${VB.x - OX / S} ${VB.y - OY / S} ${W / S} ${H / S}`);
+const el = (tag, attrs, parent = svg) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+const defs = el('defs', {});
+// writing glyphs: an outline that draws itself, then the solid fill
+const glyph = (d, parent) => { const gg = el('g', {}, parent);
+  const fill = el('path', { d, fill: WHITE }, gg), line = el('path', { d, fill: 'none', stroke: WHITE, 'stroke-width': .9, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', pathLength: 1, 'stroke-dasharray': '1 1' }, gg);
+  return { gg, fill, line }; };
+// burst behind the star (2D)
+const fx = el('g', {});
+const ring = el('circle', { cx: STAR_C[0], cy: STAR_C[1], r: 10, fill: 'none', stroke: WHITE }, fx);
+let rs = 7; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+const SPARKS = Array.from({ length: 26 }, (_, i) => { const a = rnd() * 2 * PI, col = i % 3 === 0 ? RED : WHITE;
+  return { a, d: 60 + rnd() * 110, r: .9 + rnd() * 1.8, dl: rnd() * .12, e: el('circle', { fill: col }, fx) }; });
+const house = el('g', {});
+const HG = glyph(DATA.H, house), HOUSE = DATA.house.map(d => glyph(d, house));
+el('clipPath', { id: 'uc' }, defs).appendChild(document.createElementNS(NS, 'rect'));
+const ucr = defs.querySelector('#uc rect'); ucr.setAttribute('y', 400); ucr.setAttribute('height', 60);
+const under = el('path', { d: DATA.under, fill: WHITE, 'clip-path': 'url(#uc)' });
+const wc = el('clipPath', { id: 'wc' }, defs); el('rect', { x: 400, y: 252, width: 250, height: 48 }, wc);
+const wordG = el('g', { 'clip-path': 'url(#wc)' }), WORD = DATA.word.map(d => el('path', { d, fill: WHITE }, wordG));
+const est = el('path', { d: DATA.est, fill: WHITE }), y1873 = el('path', { d: DATA.y1873, fill: WHITE });
+const reg = el('path', { d: DATA.reg, fill: WHITE });
+
+/* ---------------- 3D layer: the star ---------------- */
+const renderer = new WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.setClearColor(0, 0);
+renderer.outputColorSpace = SRGBColorSpace; renderer.toneMapping = NoToneMapping;
+document.getElementById('stage').appendChild(renderer.domElement);
+const scene = new Scene();
+scene.add(new HemisphereLight(0xffffff, 0x330000, 1.2));
+const key = new DirectionalLight(0xffffff, 2.2); key.position.set(-3, 4, 6); scene.add(key);
+const FOV = 20, DIST = (H / 2) / Math.tan(FOV / 2 * PI / 180);
+const cam = new PerspectiveCamera(FOV, W / H, 10, 40000); cam.position.set(0, 0, DIST); cam.lookAt(0, 0, 0);
+const [scx, scy] = px(...STAR_C);
+const world = (x, y) => { const [a, b] = px(x, y); return [a - scx, -(b - scy)]; };
+function shapes(d) { const sp = new ShapePath(), tk = d.match(/[MLCZ]|-?[\d.]+/g); let i = 0, c = '';
+  const pt = () => { const x = parseFloat(tk[i++]), y = parseFloat(tk[i++]); return world(x, y); };
+  while (i < tk.length) { if (/[MLCZ]/.test(tk[i])) c = tk[i++];
+    if (c === 'M') { sp.moveTo(...pt()); c = 'L'; } else if (c === 'L') sp.lineTo(...pt()); else if (c === 'C') { const a = pt(), b = pt(), e = pt(); sp.bezierCurveTo(...a, ...b, ...e); } else if (c === 'Z') { const p = sp.currentPath; if (p && p.curves.length) p.closePath(); } }
+  return sp.toShapes(true); }
+const STAR = new Group(); scene.add(STAR); STAR.position.set(scx - W / 2, -(scy - H / 2), 0);
+const ext = (d, depth, bevel, face, side, z) => { const geo = new ExtrudeGeometry(shapes(d), { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * .6, bevelSegments: 5, curveSegments: 8 });
+  geo.translate(0, 0, z - depth); const m = new Mesh(geo, [face, side]); STAR.add(m); return m; };
+ext(DATA.starW, 70, 8, new MeshBasicMaterial({ color: WHITE }), new MeshStandardMaterial({ color: WHITE, roughness: .35 }), 0);
+ext(DATA.starR, 70, 10, new MeshBasicMaterial({ color: RED }), new MeshStandardMaterial({ color: RED, roughness: .3, metalness: .05 }), 14);
+// glint: a soft light band that sweeps across the star face
+const glintMat = new ShaderMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { u: { value: -2 }, k: { value: 0 } },
+  vertexShader: 'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: 'uniform float u; uniform float k; varying vec2 p; void main(){ float x = (p.x + p.y * .55) / 420.; float a = exp(-pow((x - u) * 7., 2.)) * k; gl_FragColor = vec4(vec3(a), a); }' });
+const glint = new Mesh(new ShapeGeometry(shapes(DATA.starR), 8), glintMat); glint.position.z = 25; STAR.add(glint);
+
+/* ---------------- timeline ---------------- */
+const draw = (G, t0, dur = .9) => { const k = seg(window.__t, t0, t0 + dur), f = seg(window.__t, t0 + dur * .55, t0 + dur + .35);
+  G.line.setAttribute('stroke-dashoffset', 1 - eio(k)); G.line.style.opacity = k > 0 ? 1 - f : 0; G.fill.style.opacity = eo(f); };
+window.seek = function (t) {
+  t = clamp(t, 0, D - 1e-6); window.__t = t;
+  /* 3D star: flies in from depth with one clean turn, lands, then breathes */
+  const k = seg(t, .15, 1.75), e = eo4(k);
+  STAR.visible = k > 0;
+  const sway = Math.sin((t - 2.4) * 1.05) * .16 * seg(t, 2.4, 3.6);
+  STAR.rotation.set(lerp(.55, 0, e), lerp(-2 * PI, 0, eo5(k)) + sway, lerp(-.25, 0, e));
+  STAR.position.z = lerp(-26000, 0, e);
+  const land = t - 1.72, bump = land > 0 ? Math.exp(-land * 6) * Math.sin(land * 22) * .045 : 0;
+  STAR.scale.setScalar(1 + bump);
+  const gl = [[2.0, 2.9], [5.0, 5.9], [8.2, 9.1]].map(([a, b]) => seg(t, a, b)).find(x => x > 0 && x < 1);
+  glintMat.uniforms.u.value = gl !== undefined ? lerp(-1.3, 1.3, eio(gl)) : -3; glintMat.uniforms.k.value = gl !== undefined ? .55 : 0;
+  renderer.render(scene, cam);
+  /* landing burst: double ring + sparks (2D) */
+  const r1 = seg(t, 1.7, 2.6), r2 = seg(t, 1.8, 2.8);
+  ring.setAttribute('r', lerp(40, 150, eo(r1))); ring.setAttribute('stroke-width', lerp(1.4, 0, r1)); ring.style.opacity = r1 > 0 && r1 < 1 ? 1 : 0;
+  SPARKS.forEach(sp => { const q = seg(t, 1.72 + sp.dl, 2.75 + sp.dl), dd = lerp(40, sp.d, eo4(q));
+    sp.e.setAttribute('cx', STAR_C[0] + Math.cos(sp.a) * dd); sp.e.setAttribute('cy', STAR_C[1] + Math.sin(sp.a) * dd + q * q * 12);
+    sp.e.setAttribute('r', sp.r * (1 - q * .7)); sp.e.style.opacity = q > 0 && q < 1 ? 1 - q * q : 0; });
+  /* "House": hand-written on, letter by letter */
+  draw(HG, 1.25, 1.1);
+  HOUSE.forEach((G, i) => draw(G, 1.85 + [0, .25, .33, .5, .67][i], .85));
+  house.setAttribute('transform', `translate(0 ${lerp(6, 0, eo(seg(t, 1.2, 3.4)))})`);
+  /* underline: brushed on left to right */
+  const uk = eo5(seg(t, 3.0, 3.75)); ucr.setAttribute('x', 405); ucr.setAttribute('width', uk * 230);
+  /* "Heineken": letters rise out of a mask */
+  WORD.forEach((p, i) => { const q = seg(t, 3.2 + i * .06, 3.75 + i * .06); p.setAttribute('transform', `translate(0 ${(1 - back(q, 1.4)) * 48})`); });
+  /* EST. 1873 slides out from behind the star; registered mark pops */
+  const sk = eo4(seg(t, 3.85, 4.5)); est.setAttribute('transform', `translate(${(1 - sk) * 14} 0)`); est.style.opacity = sk;
+  y1873.setAttribute('transform', `translate(${(1 - sk) * -14} 0)`); y1873.style.opacity = sk;
+  const rk = back(seg(t, 4.25, 4.7), 2); reg.setAttribute('transform', `translate(624.6 261.6) scale(${Math.max(0, rk)}) translate(-624.6 -261.6)`); reg.style.opacity = seg(t, 4.25, 4.3);
+};
+seek(0);
+if (!location.search.includes('render')) { document.body.classList.add('preview'); const st = document.getElementById('stage'); const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H); st.style.transform = `scale(${s})`; st.style.left = (innerWidth - W * s) / 2 + 'px'; st.style.top = (innerHeight - H * s) / 2 + 'px'; };
+  addEventListener('resize', fit); fit(); const t0 = performance.now(); (function loop() { seek(((performance.now() - t0) / 1000) % D); requestAnimationFrame(loop); })(); }
+}
+</script></body></html>
