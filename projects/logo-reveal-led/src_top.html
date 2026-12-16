@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SENSITIVE GROUP - Logo Reveal - LED Top Screen 15x1 m</title>
+<style>
+*{margin:0;padding:0}html,body{background:#000;overflow:hidden;width:100%;height:100%}
+#stage{position:absolute;left:0;top:0;width:3840px;height:256px;overflow:hidden;transform-origin:0 0;background:#0b1428}
+#stage canvas{position:absolute;left:0;top:0}
+#fade{position:absolute;inset:0;background:#05070f;pointer-events:none}
+</style></head><body>
+<div id="stage"><div id="fade"></div></div>
+<script type="module">
+__THREE__
+{
+const PATHS = __PATHS__;
+const W = 3840, H = 256, D = +(new URLSearchParams(location.search).get('d') || 10);
+window.VIDEO = { w: W, h: H, duration: D };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - clamp(x), 3), eo4 = x => 1 - Math.pow(1 - clamp(x), 4);
+const ease = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const back = (x, c = 1.6) => { x = clamp(x); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k, PI = Math.PI;
+const rng = s => () => (s = (s + 0x6D2B79F5) | 0, s = Math.imul(s ^ (s >>> 15), 1 | s), s ^= s + Math.imul(s ^ (s >>> 7), 61 | s), ((s ^ (s >>> 14)) >>> 0) / 4294967296);
+
+const renderer = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(window.devicePixelRatio || 1); renderer.setSize(W, H);
+renderer.toneMapping = ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.outputColorSpace = SRGBColorSpace;
+document.getElementById('stage').insertBefore(renderer.domElement, document.getElementById('fade'));
+
+/* background: navy with a soft blue pool of light behind the logo */
+function bgTex() { const w = 1024, h = Math.round(w * H / W), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  g.fillStyle = '#0a1326'; g.fillRect(0, 0, w, h);
+  const r = g.createRadialGradient(w * .5, h * .5, 0, w * .5, h * .5, w * .3); r.addColorStop(0, '#22406f'); r.addColorStop(.45, '#16284a'); r.addColorStop(1, 'rgba(10,19,38,0)');
+  g.fillStyle = r; g.fillRect(0, 0, w, h);
+  const v = g.createLinearGradient(0, 0, 0, h); v.addColorStop(0, 'rgba(40,60,100,.25)'); v.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = v; g.fillRect(0, 0, w, h);
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
+function radialTex(stops) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
+const GLOW = radialTex([[0, 'rgba(40,140,255,.9)'], [.4, 'rgba(20,90,200,.35)'], [1, 'rgba(10,40,110,0)']]);
+const DOT = radialTex([[0, 'rgba(210,235,255,1)'], [.3, 'rgba(90,170,255,.7)'], [1, 'rgba(40,120,255,0)']]);
+
+const scene = new Scene(); scene.background = bgTex();
+{ const env = new Scene(); env.add(new Mesh(new BoxGeometry(30, 30, 30), new MeshBasicMaterial({ color: 0x050b1c, side: BackSide })));
+  const panel = (w, h, col, x, y, z, ry = 0, rx = 0) => { const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: col, side: DoubleSide })); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); env.add(m); };
+  panel(14, 3, 0xffffff, 0, 12, 0, 0, PI / 2); panel(3, 16, 0xffffff, -13, 0, 4, PI / 2); panel(2, 16, 0x7fb6ff, 13, 0, 2, -PI / 2);
+  panel(16, 2, 0x3f7fe0, 0, -6, -13); panel(4, 10, 0xe9f2ff, 6, 2, 13, PI);
+  scene.environment = new PMREMGenerator(renderer).fromScene(env, 0.02).texture; }
+scene.add(new HemisphereLight(0xdfe9ff, 0x061230, .55));
+const key = new DirectionalLight(0xffffff, 1.9); key.position.set(1, 3, 12); scene.add(key);
+const rim = new PointLight(0x3f8cff, 60, 40, 2); rim.position.set(-8, 3, -4); scene.add(rim);
+const sweep = new DirectionalLight(0xffffff, 0); scene.add(sweep); scene.add(sweep.target);
+
+/* logo geometry from the brand PDF (one path per glyph) */
+function parse(d) { const sp = new ShapePath(), tk = d.match(/[MLCZ]|-?[\d.]+/g); let i = 0, c = '';
+  const n = () => parseFloat(tk[i++]);
+  while (i < tk.length) { if (/[MLCZ]/.test(tk[i])) c = tk[i++];
+    const m = () => -n(); if (c === 'M') { sp.moveTo(n(), m()); c = 'L'; } else if (c === 'L') sp.lineTo(n(), m()); else if (c === 'C') sp.bezierCurveTo(n(), m(), n(), m(), n(), m()); else if (c === 'Z') { const p = sp.currentPath; if (p && p.curves.length) p.closePath(); } }
+  return sp; }
+const BLUE = new MeshPhysicalMaterial({ color: 0x1d5be6, roughness: .2, metalness: .25, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.2 });
+const BLUE_S = new MeshPhysicalMaterial({ color: 0x08328f, roughness: .3, metalness: .7, clearcoat: .6, clearcoatRoughness: .15, envMapIntensity: 1.3 });
+const TEAL = new MeshPhysicalMaterial({ color: 0x3fd6c6, roughness: .22, metalness: .2, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.1 });
+const TEAL_S = new MeshPhysicalMaterial({ color: 0x0c8f86, roughness: .3, metalness: .7, clearcoat: .6, clearcoatRoughness: .15, envMapIntensity: 1.3 });
+const K = 12.6 / 480, SHAPE_CCW = true; // SVG units -> world
+const LOGO = new Group(); scene.add(LOGO);
+const box = new Box3();
+const parts = PATHS.map((it, idx) => {
+  const shapes = parse(it.d).toShapes(SHAPE_CCW);
+  const mark = it.kind === 'mark', depth = mark ? .55 : .36;
+  const geo = new ExtrudeGeometry(shapes, { depth: depth / K, bevelEnabled: true, bevelThickness: (mark ? .08 : .05) / K, bevelSize: (mark ? .05 : .03) / K, bevelSegments: 5, curveSegments: 10 });
+  geo.translate(it.x, -it.y, -depth / K / 2); geo.scale(K, K, K); geo.computeBoundingBox(); geo.computeVertexNormals();
+  const c = new Vector3(); geo.boundingBox.getCenter(c); geo.translate(-c.x, -c.y, -c.z);
+  const mats = it.teal ? [TEAL, TEAL_S] : [BLUE, BLUE_S];
+  const pivot = new Group(); pivot.add(new Mesh(geo, mats)); const holder = new Group(); holder.position.copy(c); holder.add(pivot); LOGO.add(holder);
+  box.expandByPoint(new Vector3(c.x - 1, c.y - 1, 0)).expandByPoint(new Vector3(c.x + 1, c.y + 1, 0));
+  return { it, holder, pivot, home: c.clone(), idx };
+});
+{ const bb = new Box3().setFromObject(LOGO), c = new Vector3(); bb.getCenter(c); LOGO.position.set(-c.x, -c.y, 0); }
+const markP = parts[0], top = parts.filter(p => p.it.line === 0), bot = parts.filter(p => p.it.line === 1);
+
+const glow = new Sprite(new SpriteMaterial({ map: GLOW, transparent: true, depthWrite: false, opacity: 0 })); glow.position.set(0, 0, -3); scene.add(glow);
+const R = rng(7), EMB = Array.from({ length: 140 }, () => { const s = new Sprite(new SpriteMaterial({ map: DOT, transparent: true, depthWrite: false, blending: AdditiveBlending }));
+  scene.add(s); return { s, x: (R() - .5) * 56, y: (R() - .5) * 5, z: -2 - R() * 10, v: .15 + R() * .35, ph: R() * 6.28, sz: .04 + R() * .09, a: .25 + R() * .5 }; });
+function streakTex() { const c = document.createElement('canvas'); c.width = 256; c.height = 8; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 256, 0);
+  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.85, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 8);
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
+const STK = streakTex(), RS = rng(31);
+const STREAKS = Array.from({ length: 36 }, (_, i) => { const m = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: STK, transparent: true, depthWrite: false, blending: AdditiveBlending, color: RS() < .55 ? 0x2fd8c8 : 0x3d7dff, opacity: 0 }));
+  scene.add(m); return { m, side: i % 2 ? 1 : -1, y: (RS() - .5) * 2.6, h: .015 + RS() * .03, len: 3 + RS() * 7, sp: 9 + RS() * 14, ph: RS() * 2.2, z: -.5 - RS() * 2, a: .35 + RS() * .5 }; });
+function runStreaks(t) { const on = seg(t, 3.1, 3.5), burst = t - 3.25;
+  STREAKS.forEach(s => { const per = 2.2, u = ((t - 3.1 + s.ph) % per + per) % per, x = 6.8 + u * s.sp;
+    let a = on * s.a * Math.sin(PI * clamp(u / per));
+    if (burst > 0 && burst < 1.2) a = Math.max(a, s.a * (1 - burst / 1.2));
+    s.m.visible = a > .01; s.m.material.opacity = a;
+    s.m.scale.set(s.len * s.side, s.h, 1); s.m.position.set(s.side * (x + s.len / 2), s.y, s.z); }); }
+const cam = new PerspectiveCamera(10, W / H, .1, 400);
+
+window.seek = function (t) {
+  /* mark: spins in from depth */
+  const mk = eo(seg(t, .25, 1.9)), spin = back(mk, .5);
+  markP.pivot.rotation.set(-.25 * (1 - mk), lerp(-3 * PI, 0, spin), 0);
+  markP.holder.position.set(markP.home.x - (1 - mk) * 1.5, markP.home.y, lerp(-14, 0, mk));
+  markP.holder.scale.setScalar(Math.max(.001, lerp(.2, 1, eo4(seg(t, .25, 1.3)))));
+  /* letters: flip up one by one */
+  const pop = (p, d0) => { const k = seg(t, d0, d0 + .6), e = eo4(k), b = back(k, 1.4);
+    p.holder.scale.setScalar(Math.max(.001, lerp(.15, 1, b)));
+    p.pivot.rotation.set(lerp(-PI / 2, 0, e), lerp(.6, 0, e), 0);
+    p.holder.position.set(p.home.x, p.home.y - (1 - e) * .5, (1 - e) * 2.2);
+    p.holder.visible = k > 0; };
+  top.forEach((p, i) => pop(p, 1.45 + i * .1));
+  bot.forEach((p, i) => pop(p, 2.35 + i * .11));
+  /* light sweeps */
+  const g = [[3.35, 4.45], [6.6, 7.7]].map(([a, b]) => seg(t, a, b)).find(x => x > 0 && x < 1);
+  sweep.intensity = g ? 4 * Math.sin(PI * g) : 0; sweep.position.set(g ? lerp(-14, 14, ease(g)) : 0, 2, 7); sweep.target.position.set(0, 0, 0);
+  /* glow pool behind the logo */
+  const hit = t - 3.2; glow.scale.set(30 + 6 * Math.exp(-Math.max(hit, 0) * 2), 4.2, 1);
+  glow.material.opacity = (.35 * eo(seg(t, .3, 2.5)) + (hit > 0 ? .45 * Math.exp(-hit * 2.2) : 0)) * (.92 + .08 * Math.sin(t * 1.7));
+  /* camera: slow push and drift */
+  const c = eo(seg(t, 0, 3.2));
+  cam.position.set(lerp(-2, 0, c) + Math.sin(t * .35) * .2, lerp(.25, .02, c) + Math.sin(t * .27) * .03, lerp(26, 19.8, c) - Math.max(0, t - 3.2) * .1);
+  cam.lookAt(0, 0, 0);
+  LOGO.rotation.y = Math.sin(t * .45) * .045 * seg(t, 3, 4.5);
+  EMB.forEach(e => { const y = ((e.y + e.v * t * .4 + 2.5) % 5 + 5) % 5 - 2.5; e.s.position.set(e.x + Math.sin(t * .7 + e.ph) * .4, y, e.z); e.s.scale.setScalar(e.sz * 2.2); e.s.material.opacity = e.a * (.6 + .4 * Math.sin(t * 4 + e.ph * 3)); });
+  runStreaks(t);
+  document.getElementById('fade').style.opacity = 1 - seg(t, 0, .35);
+  renderer.render(scene, cam);
+};
+seek(0);
+if (!location.search.includes('render')) { const st = document.getElementById('stage'); const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H); st.style.transform = `scale(${s})`; st.style.left = (innerWidth - W * s) / 2 + 'px'; st.style.top = (innerHeight - H * s) / 2 + 'px'; };
+  addEventListener('resize', fit); fit(); const t0 = performance.now(); (function loop() { seek(((performance.now() - t0) / 1000) % D); requestAnimationFrame(loop); })(); }
+}
+</script></body></html>
