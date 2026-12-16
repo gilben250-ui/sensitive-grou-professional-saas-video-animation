@@ -33,8 +33,8 @@ html,body{background:#000;overflow:hidden;width:100%;height:100%}
 <!-- 1 intro: 3D logo -->
 <div class="sc bg-b" id="s1">
   <div id="glhost1"></div>
-  <div class="ab k w" data-a="rise" data-d="2.3" style="left:0;right:0;top:1130px;text-align:center">COMMUNICATIONS · PCO · EVENTS</div>
-  <div class="bar" data-a="barc" data-d="2.5" style="left:545px;top:1200px;width:110px"></div>
+  <div class="ab k w" data-a="rise" data-d="1.4" style="left:0;right:0;top:1130px;text-align:center">COMMUNICATIONS · PCO · EVENTS</div>
+  <div class="bar" data-a="barc" data-d="1.6" style="left:545px;top:1200px;width:110px"></div>
 </div>
 
 <!-- 2 who we are -->
@@ -150,7 +150,7 @@ const SIDE_W = new MeshStandardMaterial({ color: BRAND.w, roughness: .45 }), SID
 const K = 12.6 / 480;
 const LOGO = new Group(), LOGO_IN = new Group(); LOGO.add(LOGO_IN); scene.add(LOGO);
 const parts = PATHS.map(it => {
-  const mark = it.kind === 'mark', depth = mark ? .7 : .45;
+  const mark = it.kind === 'mark', depth = mark ? .28 : .22;
   const geo = new ExtrudeGeometry(parse(it.d).toShapes(true), { depth: depth / K, bevelEnabled: true, bevelThickness: .05 / K, bevelSize: .025 / K, bevelSegments: 4, curveSegments: 12 });
   geo.translate(it.x, -it.y, -depth / K / 2); geo.scale(K, K, K); geo.computeBoundingBox(); geo.computeVertexNormals();
   const c = new Vector3(); geo.boundingBox.getCenter(c); geo.translate(-c.x, -c.y, -c.z);
@@ -169,30 +169,23 @@ for (let i = 0; i < 14; i++) {
   const kind = i % 3, g = kind === 0 ? ring : kind === 1 ? pill : markGeo;
   const m = new Mesh(g, kind === 2 ? [FACE_T, SIDE_T] : (i % 2 ? MAT_T : MAT_W));
   const side = i % 2 ? 1 : -1;
-  const f = { m, x: side * (5.5 + R() * 4), y: (R() - .5) * 30, z: -8 - R() * 12, s: (kind === 2 ? .45 : .6) + R() * .45, rx: R() * 6, ry: R() * 6, vx: (R() - .5) * .8, vy: (R() - .5) * .8, dy: .25 + R() * .35 };
+  const f = { m, x: side * (10.5 + R() * 2.5), y: (R() - .5) * 30, z: -8 - R() * 12, s: (kind === 2 ? .45 : .6) + R() * .45, rx: R() * 6, ry: R() * 6, vx: (R() - .5) * .8, vy: (R() - .5) * .8, dy: .25 + R() * .35 };
   scene.add(m); FLOAT.push(f);
 }
 const cam = new PerspectiveCamera(30, W / H, .1, 300);
 function logoBuild(v) {
-  const mk = eo(seg(v, .1, 1.5)), spin = back(mk, .5);
-  markP.pivot.rotation.set(-.3 * (1 - mk), lerp(-3 * PI, 0, spin), 0);
-  markP.holder.position.set(markP.home.x, markP.home.y + (1 - mk) * 2, lerp(-18, 0, mk));
-  markP.holder.scale.setScalar(Math.max(.001, lerp(.2, 1, eo4(seg(v, .1, 1.1)))));
-  const pop = (p, d0) => { const k = seg(v, d0, d0 + .55), e = eo4(k), b = back(k, 1.4);
-    p.holder.scale.setScalar(Math.max(.001, lerp(.15, 1, b)));
-    p.pivot.rotation.set(lerp(-PI / 2, 0, e), lerp(.7, 0, e), 0);
-    p.holder.position.set(p.home.x, p.home.y - (1 - e) * .6, (1 - e) * 2.5);
-    p.holder.visible = k > 0; };
-  top.forEach((p, i) => pop(p, .95 + i * .08));
-  bot.forEach((p, i) => pop(p, 1.6 + i * .09));
+  // calm reveal: the whole logo is already assembled; it just eases forward into place (no spinning or flipping pieces)
+  parts.forEach(p => { p.holder.visible = true; p.holder.scale.setScalar(1); p.pivot.rotation.set(0, 0, 0); p.holder.position.copy(p.home); });
+  LOGO_IN.position.z = lerp(-4, 0, eo(seg(v, 0, 2)));
 }
 function render3D(v, yScreen, tAbs) {
   logoBuild(v);
   // place the logo centre at screen y = yScreen (px)
   const dist = 52, ppu = H / (2 * dist * Math.tan(15 * PI / 180));
   LOGO.position.set(0, (H / 2 - yScreen) / ppu, 0);
-  LOGO.rotation.set(Math.sin(tAbs * .6) * .05, Math.sin(tAbs * .45) * .22 * seg(v, 2, 3.5) + lerp(-.5, 0, eo(seg(v, 0, 2.2))), 0);
-  const g = seg(v, 2.2, 3.1); sweep.intensity = g > 0 && g < 1 ? 3.5 * Math.sin(PI * g) : 0; sweep.position.set(lerp(-12, 12, ease(g)), 3, 8);
+  LOGO.rotation.set(Math.sin(tAbs * .6) * .03, Math.sin(tAbs * .45) * .12 * seg(v, 2, 3.5) + lerp(-.18, 0, eo(seg(v, 0, 2.2))), 0);
+  canvas.style.opacity = eo(seg(v, .1, 1.3));
+  const g = seg(v, 1.4, 2.4); sweep.intensity = g > 0 && g < 1 ? 3.5 * Math.sin(PI * g) : 0; sweep.position.set(lerp(-12, 12, ease(g)), 3, 8);
   cam.position.set(Math.sin(tAbs * .3) * .6, Math.sin(tAbs * .25) * .3, lerp(64, dist, eo(seg(v, 0, 3))));
   cam.lookAt(0, 0, 0);
   FLOAT.forEach(f => { const y = ((f.y + f.dy * tAbs + 15) % 30 + 30) % 30 - 15, a = eo(seg(v, .2, 1.4));
