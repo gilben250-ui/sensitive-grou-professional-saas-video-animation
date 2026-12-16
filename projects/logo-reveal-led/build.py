@@ -1,0 +1,5 @@
+import os, json
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+three = open('../../node_modules/three/build/three.module.js').read(); three = three[:three.rfind('export {')]
+s = open('src.html').read().replace('__PATHS__', open('logo_paths.json').read()).replace('__THREE__', three)
+open('logo-reveal-led.html', 'w').write(s); print(len(s) // 1024, 'KB')
