@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Strictly Soul - 3D Logo Animation (alpha)</title>
+<style>
+*{margin:0;padding:0}
+html,body{background:transparent;overflow:hidden;width:100%;height:100%}
+body.preview{background:#0a0a0a}
+#stage{position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0}
+#stage canvas{position:absolute;left:0;top:0}
+</style></head><body>
+<div id="stage"></div>
+<script type="module">
+__THREE__
+{
+const PATHS = __PATHS__.filter(d => { const n = d.match(/-?[\d.]+/g).map(Number), xs = n.filter((_, i) => i % 2 === 0); return Math.max(...xs) - Math.min(...xs) < 1800; });
+const QS = new URLSearchParams(location.search);
+const W = +QS.get('w') || 1280, H = +QS.get('h') || 720, PR = +QS.get('pr') || 1, D = 12;
+window.VIDEO = { w: W, h: H, duration: D };
+const STG = document.getElementById('stage'); STG.style.width = W + 'px'; STG.style.height = H + 'px';
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg = (t, a, b) => clamp((t - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k, PI = Math.PI;
+const eo = x => 1 - Math.pow(1 - clamp(x), 3), eo4 = x => 1 - Math.pow(1 - clamp(x), 4);
+const eio = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const back = (x, c = 1.7) => { x = clamp(x); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+// damped spring 0 -> 1
+const spring = (x, f = 3.2, z = 4.2) => x <= 0 ? 0 : 1 - Math.exp(-z * x) * Math.cos(f * PI * x);
+const bounce = x => { x = clamp(x); const n = 7.5625, d = 2.75;
+  if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + .75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + .9375; return n * (x -= 2.625 / d) * x + .984375; };
+
+/* logo (source image px): box x 524..1476, y 278..801 */
+const LC = [1000, 540], S = 720 / 952 * (W / 1280);   // logo ~56% of frame width
+const DEPTH = 34 * S, BEV = 2.2 * S;
+
+const renderer = new WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(PR); renderer.setSize(W, H); renderer.setClearColor(0, 0);
+renderer.outputColorSpace = SRGBColorSpace; renderer.toneMapping = NoToneMapping;
+STG.appendChild(renderer.domElement);
+const scene = new Scene();
+scene.add(new HemisphereLight(0xffffff, 0x444444, 1.15));
+const key = new DirectionalLight(0xffffff, 2.3); key.position.set(-4, 5, 6); scene.add(key);
+const rim = new DirectionalLight(0xffe2b8, 1.6); rim.position.set(6, -2, -2); scene.add(rim);
+const sweep = new PointLight(0xffffff, 0, 0, 0); scene.add(sweep);
+const FOV = 26, DIST = (H / 2) / Math.tan(FOV / 2 * PI / 180);
+const cam = new PerspectiveCamera(FOV, W / H, 10, 20000); cam.position.set(0, 0, DIST); cam.lookAt(0, 0, 0);
+
+function parse(d, ox, oy) { const sp = new ShapePath(), tk = d.match(/[MLCZ]|-?[\d.]+/g); let i = 0, c = '';
+  const pt = () => { const x = parseFloat(tk[i++]), y = parseFloat(tk[i++]); return [(x - ox) * S, -(y - oy) * S]; };
+  while (i < tk.length) { if (/[MLCZ]/.test(tk[i])) c = tk[i++];
+    if (c === 'M') { sp.moveTo(...pt()); c = 'L'; } else if (c === 'L') sp.lineTo(...pt()); else if (c === 'C') { const a = pt(), b = pt(), e = pt(); sp.bezierCurveTo(...a, ...b, ...e); } else if (c === 'Z') { const p = sp.currentPath; if (p && p.curves.length) p.closePath(); } }
+  return sp.subPaths[0]; }
+const inside = (pt, poly) => { let c = false; for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) { const A = poly[a], B = poly[b];
+  if ((A.y > pt.y) !== (B.y > pt.y) && pt.x < (B.x - A.x) * (pt.y - A.y) / (B.y - A.y) + A.x) c = !c; } return c; };
+const area = pts => { let s = 0; for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) s += (pts[b].x - pts[a].x) * (pts[b].y + pts[a].y); return Math.abs(s / 2); };
+const bbox = d => { const n = d.match(/-?[\d.]+/g).map(Number); const xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+
+// outlines -> pieces (outer outline + its holes), nesting decided by point-in-polygon
+const P = PATHS.map(d => { const p = parse(d, 0, 0); return { d, p, pts: p.getPoints(8), bb: bbox(d) }; });
+P.forEach(q => q.ar = area(q.pts));
+P.forEach(q => { q.par = P.filter(o => o !== q && o.ar > q.ar && inside(q.pts[0], o.pts)).sort((a, b) => a.ar - b.ar); q.depth = q.par.length; });
+const PIECES = P.filter(q => q.depth % 2 === 0).map(q => ({ outer: q, holes: P.filter(h => h.depth === q.depth + 1 && h.par[0] === q) }));
+
+const faceMat = new MeshBasicMaterial({ color: 0xffffff });
+const sideMat = new MeshStandardMaterial({ color: 0xd9d9d9, roughness: .38, metalness: .12 });
+const LOGO = new Group(); scene.add(LOGO);
+const items = PIECES.map(pc => { const b = pc.outer.bb, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+  const sh = new Shape(); sh.curves = parse(pc.outer.d, cx, cy).curves;
+  pc.holes.forEach(h => { const hp = new Path(); hp.curves = parse(h.d, cx, cy).curves; sh.holes.push(hp); });
+  const geo = new ExtrudeGeometry(sh, { depth: DEPTH, bevelEnabled: true, bevelThickness: BEV, bevelSize: BEV * .55, bevelSegments: 4, curveSegments: 20 });
+  geo.translate(0, 0, -DEPTH / 2);
+  const m = new Mesh(geo, [faceMat, sideMat]);
+  const g = new Group(); g.add(m); LOGO.add(g);
+  const home = new Vector3((cx - LC[0]) * S, -(cy - LC[1]) * S, 0);
+  g.position.copy(home);
+  const w = b[2] - b[0], h = b[3] - b[1];
+  let kind = b[1] < 545 ? 'top' : 'bot';
+  if (b[0] > 1080 && b[2] < 1150 && b[1] > 540 && b[3] < 610) kind = 'copy';
+  else if (b[0] > 1080 && b[1] > 740) kind = 'dot';
+  else if (b[1] < 345 && h < 70 && w < 70) kind = 'idot';
+  return { g, m, home, kind, cx, cy, h: h * S };
+});
+const order = k => items.filter(i => i.kind === k).sort((a, b) => a.cx - b.cx);
+const TOP = order('top'), BOT = order('bot'), IDOT = order('idot')[0], DOT = order('dot')[0], COPY = items.filter(i => i.kind === 'copy');
+
+/* ---------------- timeline ---------------- */
+window.seek = function (t) {
+  t = clamp(t, 0, D - 1e-6);
+  /* "Strictly": letters swing in from depth, turning on Y, left to right */
+  TOP.forEach((it, i) => { const t0 = .15 + i * .11, q = seg(t, t0, t0 + 1.25), s = spring(seg(t, t0, t0 + 1.6), 2.6, 4.6);
+    it.g.visible = q > 0;
+    it.g.position.set(it.home.x + (1 - eo4(q)) * -160 * S, it.home.y + (1 - eo4(q)) * 60 * S, lerp(-1400 * S, 0, eo4(q)));
+    it.g.rotation.set((1 - s) * .5, (1 - s) * -PI * .75, (1 - s) * .15); it.g.scale.setScalar(1); });
+  /* "Soul": letters flip up on X from below */
+  BOT.forEach((it, i) => { const t0 = 1.05 + i * .12, s = spring(seg(t, t0, t0 + 1.5), 2.4, 4.4), q = seg(t, t0, t0 + .9);
+    it.g.visible = q > 0;
+    it.g.position.set(it.home.x, it.home.y - (1 - eo4(q)) * 220 * S, lerp(-300 * S, 0, eo4(q)));
+    it.g.rotation.set((1 - s) * PI * .9, 0, 0); });
+  /* i-dot pops with a bounce; full stop drops in; (c) spins in */
+  if (IDOT) { const q = seg(t, 1.6, 2.4); IDOT.g.visible = q > 0; IDOT.g.position.set(IDOT.home.x, IDOT.home.y + (1 - bounce(q)) * 260 * S, 0); IDOT.g.rotation.set(0, 0, 0);
+    IDOT.g.scale.set(1 + (q > .3 && q < .5 ? .12 : 0) * Math.sin((q - .3) / .2 * PI), 1, 1); }
+  if (DOT) { const q = seg(t, 2.05, 2.95); DOT.g.visible = q > 0; DOT.g.position.set(DOT.home.x, DOT.home.y + (1 - bounce(q)) * 420 * S, 0); DOT.g.rotation.set(0, 0, 0); }
+  COPY.forEach(it => { const q = seg(t, 2.6, 3.5); it.g.visible = q > 0; it.g.scale.setScalar(Math.max(.001, back(q, 2))); it.g.rotation.set(0, (1 - eo(q)) * PI * 3, 0); it.g.position.copy(it.home); });
+  // (c) parts spin together about the copyright centre
+  if (COPY.length) { const c = COPY.reduce((a, it) => a.add(it.home), new Vector3()).multiplyScalar(1 / COPY.length); const q = seg(t, 2.6, 3.5), a = (1 - eo(q)) * PI * 3;
+    COPY.forEach(it => { const dx = it.home.x - c.x; it.g.position.set(c.x + dx * Math.cos(a), it.home.y, -dx * Math.sin(a)); }); }
+  /* ripple: letters nudge forward in a wave (7.4 - 8.8) */
+  [...TOP, ...BOT].forEach(it => { const ph = seg(t, 7.3 + (it.cx - 524) / 952 * .9, 7.3 + (it.cx - 524) / 952 * .9 + .55); it.g.position.z += Math.sin(ph * PI) * 70 * S; it.g.rotation.x += Math.sin(ph * PI) * -.18; });
+  /* whole logo: arrival drift, hero orbit, settle */
+  const sw = seg(t, 2.8, 4.2) * (1 - eio(seg(t, 9.6, 11.0)));
+  LOGO.rotation.set(Math.sin((t - 2.8) * .7) * .1 * sw + lerp(.18, 0, eio(seg(t, 0, 3.4))), Math.sin((t - 2.8) * .55) * .34 * sw + lerp(-.35, 0, eio(seg(t, 0, 3.4))), 0);
+  LOGO.position.z = lerp(-220 * S, 0, eio(seg(t, 0, 3.6))) + 40 * S * Math.sin(PI * seg(t, 3.6, 11));
+  /* light sweeps raking across the extruded sides */
+  const s1 = seg(t, 3.2, 5.2), s2 = seg(t, 8.6, 10.4);
+  sweep.position.set(lerp(-900, 900, s1 > 0 && s1 < 1 ? s1 : s2) * S, 300 * S, 420 * S);
+  sweep.intensity = 2.6 * Math.sin(PI * s1) + 2.6 * Math.sin(PI * s2);
+  renderer.render(scene, cam);
+};
+seek(0);
+if (!location.search.includes('render')) { document.body.classList.add('preview'); const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H); STG.style.transform = `scale(${s})`; STG.style.left = (innerWidth - W * s) / 2 + 'px'; STG.style.top = (innerHeight - H * s) / 2 + 'px'; };
+  addEventListener('resize', fit); fit(); const t0 = performance.now(); (function loop() { seek(((performance.now() - t0) / 1000) % D); requestAnimationFrame(loop); })(); }
+}
+</script></body></html>
