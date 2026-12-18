@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>move - 3D Logo Animation (alpha)</title>
+<style>
+*{margin:0;padding:0}
+html,body{background:transparent;overflow:hidden;width:100%;height:100%}
+body.preview{background:#11131c}
+#stage{position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0}
+#stage canvas{position:absolute;left:0;top:0}
+</style></head><body>
+<div id="stage"><canvas id="fx"></canvas></div>
+<script type="module">
+__THREE__
+{
+const PATHS = __PATHS__.filter(d => { const n = d.match(/-?[\d.]+/g).map(Number), xs = n.filter((_, i) => i % 2 === 0); return Math.max(...xs) - Math.min(...xs) < 880; });
+const QS = new URLSearchParams(location.search);
+const W = +QS.get('w') || 1280, H = +QS.get('h') || 720, PR = +QS.get('pr') || 1, D = 12;
+window.VIDEO = { w: W, h: H, duration: D };
+const STG = document.getElementById('stage'); STG.style.width = W + 'px'; STG.style.height = H + 'px';
+const FXC = document.getElementById('fx'); FXC.width = W * PR; FXC.height = H * PR; FXC.style.width = W + 'px'; FXC.style.height = H + 'px';
+const fx = FXC.getContext('2d'); fx.scale(PR, PR);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg = (t, a, b) => clamp((t - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k, PI = Math.PI;
+const eo = x => 1 - Math.pow(1 - clamp(x), 3), eo4 = x => 1 - Math.pow(1 - clamp(x), 4), eo5 = x => 1 - Math.pow(1 - clamp(x), 5);
+const eio = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const back = (x, c = 1.7) => { x = clamp(x); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const wob = (x, f = 2.2, z = 5) => x <= 0 ? 0 : Math.exp(-z * x) * Math.sin(f * 2 * PI * x);   // decaying wobble
+
+/* source px: emblem ring centre ~ (422, 235.5), word "move" y 545..721; whole logo 840 x 744 */
+const S = 560 / 744 * (W / 1280), LC = [420, 372];
+const EC = [422, 235.5];
+const toW = (x, y) => [(x - LC[0]) * S, -(y - LC[1]) * S];
+
+const renderer = new WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(PR); renderer.setSize(W, H); renderer.setClearColor(0, 0);
+renderer.outputColorSpace = SRGBColorSpace; renderer.toneMapping = NoToneMapping;
+STG.insertBefore(renderer.domElement, FXC);
+const scene = new Scene();
+scene.add(new HemisphereLight(0xffffff, 0x3a4050, 1.1));
+const key = new DirectionalLight(0xffffff, 2.2); key.position.set(-4, 5, 6); scene.add(key);
+const rim = new DirectionalLight(0xbfd8ff, 1.7); rim.position.set(6, -1, -3); scene.add(rim);
+const sweep = new PointLight(0xffffff, 0, 0, 0); scene.add(sweep);
+const FOV = 26, DIST = (H / 2) / Math.tan(FOV / 2 * PI / 180);
+const cam = new PerspectiveCamera(FOV, W / H, 10, 20000); cam.position.set(0, 0, DIST); cam.lookAt(0, 0, 0);
+
+function parse(d, ox, oy) { const sp = new ShapePath(), tk = d.match(/[MLCZ]|-?[\d.]+/g); let i = 0, c = '';
+  const pt = () => { const x = parseFloat(tk[i++]), y = parseFloat(tk[i++]); return [(x - ox) * S, -(y - oy) * S]; };
+  while (i < tk.length) { if (/[MLCZ]/.test(tk[i])) c = tk[i++];
+    if (c === 'M') { sp.moveTo(...pt()); c = 'L'; } else if (c === 'L') sp.lineTo(...pt()); else if (c === 'C') { const a = pt(), b = pt(), e = pt(); sp.bezierCurveTo(...a, ...b, ...e); } else if (c === 'Z') { const p = sp.currentPath; if (p && p.curves.length) p.closePath(); } }
+  return sp.subPaths[0]; }
+const inside = (pt, poly) => { let c = false; for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) { const A = poly[a], B = poly[b];
+  if ((A.y > pt.y) !== (B.y > pt.y) && pt.x < (B.x - A.x) * (pt.y - A.y) / (B.y - A.y) + A.x) c = !c; } return c; };
+const area = pts => { let s = 0; for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) s += (pts[b].x - pts[a].x) * (pts[b].y + pts[a].y); return Math.abs(s / 2); };
+const bbox = d => { const n = d.match(/-?[\d.]+/g).map(Number); const xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+const P = PATHS.map(d => { const p = parse(d, 0, 0); return { d, pts: p.getPoints(8), bb: bbox(d) }; });
+P.forEach(q => q.ar = area(q.pts));
+P.forEach(q => { q.par = P.filter(o => o !== q && o.ar > q.ar && inside(q.pts[0], o.pts)).sort((a, b) => a.ar - b.ar); q.depth = q.par.length; });
+const PIECES = P.filter(q => q.depth % 2 === 0).map(q => ({ outer: q, holes: P.filter(h => h.depth === q.depth + 1 && h.par[0] === q) }));
+const shapeOf = (pc, ox, oy) => { const sh = new Shape(); sh.curves = parse(pc.outer.d, ox, oy).curves;
+  pc.holes.forEach(h => { const hp = new Path(); hp.curves = parse(h.d, ox, oy).curves; sh.holes.push(hp); }); return sh; };
+
+// a material that can hide fragments by radius / sweep angle (local emblem coords)
+let ck = 0;
+function clip(mat, U) { mat.customProgramCacheKey = () => 'clip' + (ck++);
+  mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
+    sh.vertexShader = 'varying vec2 vLp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLp = position.xy;');
+    sh.fragmentShader = 'varying vec2 vLp; uniform float rMin; uniform float rMax; uniform float ang;\n' + sh.fragmentShader.replace('void main() {',
+      'void main() {\n float rr = length(vLp); if (rr < rMin || rr > rMax) discard;\n float aa = mod(atan(vLp.x, vLp.y) + 6.2831853, 6.2831853); if (aa > ang) discard;'); };
+  return mat; }
+const face = () => new MeshBasicMaterial({ color: 0xffffff });
+const side = () => new MeshStandardMaterial({ color: 0xd4d8e0, roughness: .34, metalness: .15 });
+const ext = (sh, depth, bev) => { const g = new ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * .5, bevelSegments: 4, curveSegments: 48 }); g.translate(0, 0, -depth / 2); return g; };
+
+/* ---- emblem: one traced piece, shown as two layers (ring / V-W) split by radius ---- */
+const emb = PIECES.find(pc => pc.outer.bb[3] < 500);
+const RO = (emb.outer.bb[3] - emb.outer.bb[1]) / 2 * S;
+const HD = emb.holes.flatMap(h => h.pts.map(p => Math.hypot(p.x - EC[0] * S, p.y + EC[1] * S)));
+const RI = Math.min(...HD.filter(r => r > RO * .86));          // innermost point of the ring's inner edge
+const RSPLIT = RI - .8 * S, RIMAX = Math.max(...HD.filter(r => r > RO * .86)) + .4 * S;
+const egeo = ext(shapeOf(emb, ...EC), 26 * S, 2 * S);
+const EMB = new Group(); scene.add(EMB);
+const EMB_HOME = new Vector3(...toW(...EC), 0);
+const UR = { rMin: { value: RSPLIT }, rMax: { value: 1e6 }, ang: { value: 0 } }, UV = { rMin: { value: 0 }, rMax: { value: RSPLIT }, ang: { value: 7 } };
+const RING = new Mesh(egeo, [clip(face(), UR), clip(side(), UR)]); EMB.add(RING);
+const VWG = new Group(); EMB.add(VWG);
+const VW = new Mesh(egeo, [clip(face(), UV), clip(side(), UV)]); VWG.add(VW);
+
+/* ---- word "move": letters pivot on their baseline ---- */
+const BASE = 721;
+const LET = PIECES.filter(pc => pc !== emb).sort((a, b) => a.outer.bb[0] - b.outer.bb[0]).map((pc, i) => {
+  const b = pc.outer.bb, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+  const m = new Mesh(ext(shapeOf(pc, cx, cy), 24 * S, 1.8 * S), [face(), side()]);
+  const p = new Group(), c = new Group(); p.add(c); c.add(m); scene.add(p);
+  c.position.y = (BASE - cy) * S;  // pivot at the baseline under the letter centre
+  const home = new Vector3(...toW(cx, BASE), 0);
+  // speed lines trailing each letter
+  const lines = Array.from({ length: 3 }, (_, k) => { const l = new Mesh(new PlaneGeometry(1, (2.2 - k * .5) * S), new MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false }));
+    l.userData.y = lerp(.25, .85, (k + .5 + (i % 2) * .3) / 3.3) * (b[3] - b[1]) * S; scene.add(l); return l; });
+  return { p, c, home, lines, w: (b[2] - b[0]) * S };
+});
+
+/* ---------------- timeline ---------------- */
+const V3 = new Vector3();
+const scr = v => { V3.copy(v).project(cam); return [(V3.x + 1) / 2 * W, (1 - V3.y) / 2 * H]; };
+window.seek = function (t) {
+  t = clamp(t, 0, D - 1e-6);
+  /* emblem: starts centred & large, then rises into the lockup as the word drives in */
+  const up = eio(seg(t, 3.0, 4.1));
+  const intro = new Vector3(0, 0, 0);
+  EMB.position.lerpVectors(intro, EMB_HOME, up);
+  const flip = eio(seg(t, 2.25, 3.25));
+  const es = lerp(1.32, 1, up) * (1 + .06 * Math.sin(PI * flip));
+  EMB.scale.setScalar(es);
+  const sw = seg(t, 4.4, 5.4) * (1 - eio(seg(t, 9.6, 10.9)));
+  EMB.rotation.set(lerp(.32, 0, eio(seg(t, 0, 2.2))) + Math.sin((t - 4.4) * .7) * .1 * sw,
+    lerp(-.4, 0, eio(seg(t, 0, 2.2))) + flip * 2 * PI + Math.sin((t - 4.4) * .6) * .32 * sw + 2 * PI * eio(seg(t, 8.2, 9.2)), 0);
+  EMB.position.z += lerp(-260 * S, 0, eio(seg(t, 0, 2.2)));
+  /* ring draws on clockwise from the top */
+  UR.ang.value = eio(seg(t, .1, 1.5)) * 2 * PI + (t > 1.5 ? 1 : 0);
+  UR.rMin.value = t < 2.1 ? RIMAX : RSPLIT;   // clean ring while the V/W is away; joined once it lands
+  /* V/W twists in from behind, through the ring */
+  const vq = seg(t, .85, 2.15);
+  VWG.visible = vq > 0; VWG.position.z = lerp(-900 * S, 0, eo4(vq)); VWG.rotation.z = lerp(-PI * .6, 0, eo5(vq)) + wob(seg(t, 2.0, 3.0), 1.6, 5) * .05;
+  VWG.scale.setScalar(lerp(.6, 1, eo4(vq)));
+  /* "move": letters drive in from the right, lean back while moving, tip forward when they brake */
+  LET.forEach((L, i) => {
+    const t0 = 3.0 + i * .13, T = 1.0, q = seg(t, t0, t0 + T), x = eo5(q);
+    const v = q > 0 && q < 1 ? 5 * Math.pow(1 - q, 4) : 0;               // normalised speed
+    L.p.visible = q > 0;
+    L.p.position.set(L.home.x + (1 - x) * 1500 * S, L.home.y, 0);
+    const brake = wob(seg(t, t0 + T * .55, t0 + T * .55 + 1.4), 1.3, 3.6);
+    const hop = Math.max(0, Math.sin(PI * seg(t, 7.0 + i * .12, 7.45 + i * .12)));
+    L.p.position.y += hop * 46 * S;
+    L.c.rotation.set(0, 0, 0);
+    L.p.rotation.set(0, -.25 * v / 5, -.3 * Math.min(1, v / 2.5) + .22 * brake);
+    L.p.scale.set(1 + .08 * hop - .06 * Math.max(0, Math.sin(PI * seg(t, 7.42 + i * .12, 7.62 + i * .12))), 1 - .06 * hop + .08 * Math.max(0, Math.sin(PI * seg(t, 7.42 + i * .12, 7.62 + i * .12))), 1);
+    // speed lines: stretched streaks behind the letter while it moves fast
+    L.lines.forEach((l, k) => { const len = (v / 5) * (520 - k * 110) * S, a = clamp(v / 5 * 1.6) * (.75 - k * .18);
+      l.visible = len > 2 && a > .01; l.scale.x = Math.max(1, len);
+      l.position.set(L.p.position.x + L.w * .55 + len / 2 + k * 30 * S, L.home.y + l.userData.y, -6 * S); l.material.opacity = a; }); });
+  /* light sweeps along the extruded sides */
+  const s1 = seg(t, 4.6, 6.6), s2 = seg(t, 9.0, 10.8);
+  sweep.position.set(lerp(-900, 900, s1 > 0 && s1 < 1 ? s1 : s2) * S, 260 * S, 420 * S);
+  sweep.intensity = 2.6 * Math.sin(PI * s1) + 2.6 * Math.sin(PI * s2) + 1.8 * Math.sin(PI * seg(t, 2.1, 3.4));
+  renderer.render(scene, cam);
+  /* fx: glowing head on the ring while it draws */
+  fx.clearRect(0, 0, W, H);
+  const dq = seg(t, .1, 1.6);
+  if (dq > 0 && dq < 1) { const a = UR.ang.value, r = (RO + RSPLIT) / 2;
+    const tip = new Vector3(Math.sin(a) * r, Math.cos(a) * r, 13 * S).applyMatrix4(EMB.matrixWorld); const [x, y] = scr(tip);
+    const g = fx.createRadialGradient(x, y, 0, x, y, 70 * S); const k = Math.sin(PI * dq);
+    g.addColorStop(0, `rgba(255,255,255,${.95 * k})`); g.addColorStop(.25, `rgba(200,225,255,${.35 * k})`); g.addColorStop(1, 'rgba(200,225,255,0)');
+    fx.fillStyle = g; fx.fillRect(x - 80 * S, y - 80 * S, 160 * S, 160 * S); }
+};
+seek(0);
+if (!location.search.includes('render')) { document.body.classList.add('preview'); const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H); STG.style.transform = `scale(${s})`; STG.style.left = (innerWidth - W * s) / 2 + 'px'; STG.style.top = (innerHeight - H * s) / 2 + 'px'; };
+  addEventListener('resize', fit); fit(); const t0 = performance.now(); (function loop() { seek(((performance.now() - t0) / 1000) % D); requestAnimationFrame(loop); })(); }
+}
+</script></body></html>
