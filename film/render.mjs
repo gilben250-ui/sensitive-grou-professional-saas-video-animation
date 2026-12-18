@@ -48,11 +48,13 @@ const per = Math.ceil(N / workers), segs = [];
 await Promise.all(Array.from({ length: workers }, async (_, w) => {
   const a = w * per, b = Math.min(N, a + per); if (a >= b) return;
   const seg = `${base}_seg${w}.mp4`; segs[w] = seg;
-  const page = await openPage();
+  let page = await openPage();
+  const RECYCLE = +(process.env.RECYCLE || 0);
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps * sub), '-i', '-', ...vf,
     '-r', String(fps), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '16', '-preset', 'medium', seg], { stdio: ['pipe', 'inherit', 'inherit'] });
   const closed = new Promise(r => ff.on('close', r));
   for (let f = a; f < b; f++) {
+    if (RECYCLE && f > a && (f - a) % RECYCLE === 0) { await page.close(); page = await openPage(); }
     for (let s = 0; s < sub; s++) {
       const buf = await shot(page, (f + (sub > 1 ? (s / sub) * 0.5 : 0)) / fps);
       if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
