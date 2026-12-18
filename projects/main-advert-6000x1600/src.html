@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Main Screen Advert 6000x1600 - Heineken x Nasty C x Strictly Soul</title>
+<style>
+*{margin:0;padding:0}
+html,body{background:#000;overflow:hidden;width:100%;height:100%}
+#stage{position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0;background:#000}
+#stage canvas{position:absolute;left:0;top:0}
+</style></head><body>
+<div id="stage"><canvas id="bg"></canvas><canvas id="art"></canvas><canvas id="fx"></canvas></div>
+<script type="module">
+__THREE__
+{
+const HEI = __HEI__, SSP = __SS__, NCP = __NC__, ART = __ART__;
+const QS = new URLSearchParams(location.search);
+const W = 3000, H = 800, PR = +QS.get('pr') || 1, D = 18;          // logical 3000x800, ?pr=2 -> 6000x1600
+window.VIDEO = { w: W, h: H, duration: D };
+const STG = document.getElementById('stage'); STG.style.width = W + 'px'; STG.style.height = H + 'px';
+const ctxOf = id => { const c = document.getElementById(id); c.width = W * PR; c.height = H * PR; c.style.width = W + 'px'; c.style.height = H + 'px'; const x = c.getContext('2d'); x.scale(PR, PR); return x; };
+const bg = ctxOf('bg'), ac = ctxOf('art'), fx = ctxOf('fx');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg = (t, a, b) => clamp((t - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k, PI = Math.PI;
+const eo = x => 1 - Math.pow(1 - clamp(x), 3), eo4 = x => 1 - Math.pow(1 - clamp(x), 4), eo5 = x => 1 - Math.pow(1 - clamp(x), 5);
+const eio = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const back = (x, c = 1.7) => { x = clamp(x); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const spring = (x, f = 2.4, z = 4.6) => x <= 0 ? 0 : 1 - Math.exp(-z * x) * Math.cos(f * PI * x);
+const bounce = x => { x = clamp(x); const n = 7.5625, d = 2.75;
+  if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + .75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + .9375; return n * (x -= 2.625 / d) * x + .984375; };
+const BEAT = t => Math.exp(-((t * 2) % 1) * 6);                   // 120 bpm pulse
+
+/* ---------------- layout (logical px) ---------------- */
+const KS = .5185 * 1.15;                                           // poster px -> logical (stack)
+const STACK = [1575, 400], PC0 = [1031, 823];
+const pst = (x, y) => [STACK[0] + (x - PC0[0]) * KS, STACK[1] + (y - PC0[1]) * KS];
+const HEI_S = 3.75 * KS, HEI_C = pst(1031, 1057.5);                // Heineken PDF unit -> logical
+const NC_C = pst(1030.5, 555.5);
+const SS_S = 350 / 523, SS_C = [625, 400];                         // Strictly Soul
+const AK = ART.k / 2, AX0 = W - ART.w / 2;                         // artist layer
+const DISC = [AX0 + ART.disc[0] * AK, ART.disc[1] * AK, ART.disc[2] * AK];
+const DIV_X = 1150;
+
+/* ---------------- 3D ---------------- */
+const renderer = new WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(PR); renderer.setSize(W, H); renderer.setClearColor(0, 0);
+renderer.outputColorSpace = SRGBColorSpace; renderer.toneMapping = NoToneMapping;
+STG.insertBefore(renderer.domElement, document.getElementById('fx'));
+const scene = new Scene();
+scene.add(new HemisphereLight(0xffffff, 0x0b3a14, 1.1));
+const key = new DirectionalLight(0xffffff, 2.3); key.position.set(-3, 5, 6); scene.add(key);
+const rim = new DirectionalLight(0xffd690, 1.8); rim.position.set(5, -1, -3); scene.add(rim);
+const sweep = new PointLight(0xffffff, 0, 0, 0); scene.add(sweep);
+const FOV = 22, DIST = (H / 2) / Math.tan(FOV / 2 * PI / 180);
+const cam = new PerspectiveCamera(FOV, W / H, 10, 60000); cam.position.set(0, 0, DIST); cam.lookAt(0, 0, 0);
+const wpos = (x, y) => new Vector3(x - W / 2, -(y - H / 2), 0);
+
+const inside = (pt, poly) => { let c = false; for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) { const A = poly[a], B = poly[b];
+  if ((A.y > pt.y) !== (B.y > pt.y) && pt.x < (B.x - A.x) * (pt.y - A.y) / (B.y - A.y) + A.x) c = !c; } return c; };
+const area = pts => { let s = 0; for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) s += (pts[b].x - pts[a].x) * (pts[b].y + pts[a].y); return Math.abs(s / 2); };
+const bbox = d => { const n = d.match(/-?[\d.]+/g).map(Number); const xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+const split = d => d.split(/(?=M)/).map(x => x.trim()).filter(x => x.length > 4);
+// path string in source units -> THREE.Path relative to (ox, oy), scaled by k (y flipped)
+function toPath(d, ox, oy, k) { const sp = new ShapePath(), tk = d.match(/[MLCZ]|-?[\d.]+/g); let i = 0, c = '';
+  const pt = () => { const x = parseFloat(tk[i++]), y = parseFloat(tk[i++]); return [(x - ox) * k, -(y - oy) * k]; };
+  while (i < tk.length) { if (/[MLCZ]/.test(tk[i])) c = tk[i++];
+    if (c === 'M') { sp.moveTo(...pt()); c = 'L'; } else if (c === 'L') sp.lineTo(...pt()); else if (c === 'C') { const a = pt(), b = pt(), e = pt(); sp.bezierCurveTo(...a, ...b, ...e); } else if (c === 'Z') { const p = sp.currentPath; if (p && p.curves.length) p.closePath(); } }
+  return sp.subPaths[0]; }
+// a list of closed outlines -> solid pieces (outer + holes) found by nesting
+function pieces(list) { const P = list.map(d => ({ d, pts: (toPath(d, 0, 0, 1) || { getPoints: () => [] }).getPoints(6), bb: bbox(d) })).filter(q => q.pts.length > 2);
+  P.forEach(q => q.ar = area(q.pts));
+  P.forEach(q => { q.par = P.filter(o => o !== q && o.ar > q.ar && inside(q.pts[0], o.pts)).sort((a, b) => a.ar - b.ar); q.depth = q.par.length; });
+  return P.filter(q => q.depth % 2 === 0).map(q => ({ outer: q, holes: P.filter(h => h.depth === q.depth + 1 && h.par[0] === q), bb: q.bb })); }
+const GL = { u: { value: -9 }, k: { value: 0 } };
+const faceMat = hex => new ShaderMaterial({ uniforms: { col: { value: new Color(hex) }, u: GL.u, k: GL.k },
+  vertexShader: 'varying vec3 wp; void main(){ vec4 w = modelMatrix * vec4(position,1.); wp = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `uniform vec3 col; uniform float u; uniform float k; varying vec3 wp;
+    void main(){ float x = (wp.x + wp.y * .6) / 1500.; float g = exp(-pow((x - u) * 9., 2.)) * k;
+      gl_FragColor = vec4(mix(col, vec3(1.), clamp(g, 0., 1.)), 1.);
+      #include <colorspace_fragment>
+    }` });
+const WF = faceMat('#ffffff'), WS = new MeshStandardMaterial({ color: '#e2e2e2', roughness: .32, metalness: .14 });
+// build one mesh per piece; pivot at (px, py) in source units; returns group positioned in world
+function build(pc, k, depth, bev, cx, cy, face = WF, side = WS, pivotY) {
+  const py = pivotY ?? cy, sh = new Shape(); sh.curves = toPath(pc.outer.d, cx, py, k).curves;
+  pc.holes.forEach(h => { const p = new Path(); p.curves = toPath(h.d, cx, py, k).curves; sh.holes.push(p); });
+  const geo = new ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * .5, bevelSegments: 3, curveSegments: 18 });
+  geo.translate(0, 0, -depth / 2); return new Mesh(geo, [face, side]); }
+
+/* --- Strictly Soul --- */
+const SSG = new Group(); scene.add(SSG); SSG.position.copy(wpos(...SS_C));
+const ssAll = pieces(SSP.filter(d => { const b = bbox(d); return b[2] - b[0] < 1800; }));
+const SS = ssAll.map(pc => { const b = pc.bb, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+  const g = new Group(); g.add(build(pc, SS_S, 26 * SS_S, 2 * SS_S, cx, cy)); SSG.add(g);
+  const home = new Vector3((cx - 1000) * SS_S, -(cy - 540) * SS_S, 0); g.position.copy(home);
+  let kind = b[1] < 545 ? 'top' : 'bot';
+  if (b[0] > 1080 && b[2] < 1150 && b[1] > 540 && b[3] < 610) kind = 'copy'; else if (b[0] > 1080 && b[1] > 740) kind = 'dot'; else if (b[1] < 345 && b[3] - b[1] < 70) kind = 'idot';
+  return { g, home, kind, cx }; });
+const ssK = k => SS.filter(i => i.kind === k).sort((a, b) => a.cx - b.cx);
+
+/* --- Nasty C (traced from the poster) --- */
+const NCG = new Group(); scene.add(NCG); NCG.position.copy(wpos(...NC_C));
+const ncAll = pieces(NCP.filter(d => { const b = bbox(d); return b[2] - b[0] < 900; }));
+const NC = ncAll.map(pc => { const b = pc.bb, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+  const g = new Group(); g.add(build(pc, KS, 22 * KS, 2 * KS, cx, cy)); NCG.add(g);
+  const home = new Vector3((cx - 1030.5) * KS, -(cy - 555.5) * KS, 0); g.position.copy(home);
+  return { g, home, cx, oval: b[2] - b[0] > 600 }; }).sort((a, b) => a.cx - b.cx);
+
+/* --- Heineken (vector from the brand PDF) --- */
+const HG = new Group(); scene.add(HG); HG.position.copy(wpos(...HEI_C));
+const HC = [521.6, 237.6], STAR_C = [521.2, 214.35];
+const STAR = new Group(); HG.add(STAR); STAR.position.set((STAR_C[0] - HC[0]) * HEI_S, -(STAR_C[1] - HC[1]) * HEI_S, 0);
+const pcOne = d => pieces(split(d));
+pcOne(HEI.starW).forEach(pc => { const m = build(pc, HEI_S, 18 * HEI_S, 1.2 * HEI_S, ...STAR_C); m.position.z = 0; STAR.add(m); });
+pcOne(HEI.starR).forEach(pc => { const m = build(pc, HEI_S, 18 * HEI_S, 1.4 * HEI_S, ...STAR_C, faceMat('#ED1C24'), new MeshStandardMaterial({ color: '#8a0b10', roughness: .3, metalness: .2 })); m.position.z = 4 * HEI_S; STAR.add(m); });
+const BASE = 295.8;
+const HW = HEI.word.map(d => { const b = bbox(d), cx = (b[0] + b[2]) / 2; const g = new Group(); HG.add(g);
+  pcOne(d).forEach(pc => g.add(build(pc, HEI_S, 9 * HEI_S, .8 * HEI_S, cx, BASE)));
+  const home = new Vector3((cx - HC[0]) * HEI_S, -(BASE - HC[1]) * HEI_S, 0); g.position.copy(home); return { g, home }; });
+const small = d => { const b = bbox(d), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, g = new Group(); HG.add(g);
+  pcOne(d).forEach(pc => g.add(build(pc, HEI_S, 3 * HEI_S, .3 * HEI_S, cx, cy)));
+  const home = new Vector3((cx - HC[0]) * HEI_S, -(cy - HC[1]) * HEI_S, 0); g.position.copy(home); return { g, home }; };
+const EST = small(HEI.est), Y1873 = small(HEI.y1873), REG = small(HEI.reg);
+
+/* ---------------- 2D layers ---------------- */
+const artImg = new Image(); artImg.src = 'data:image/png;base64,__ARTPNG__';
+let rs = 5; const R = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+const NB = 170, BARS = Array.from({ length: NB }, (_, i) => ({ a: .35 + R() * .65, f: .6 + R() * 1.6, p: R() * 6.28 }));
+const BUB = Array.from({ length: 140 }, () => { const z = R(); return { x: R() * W, y0: R() * 1000, v: 25 + z * 110, r: .8 + z * z * 5, ph: R() * 6.28, z }; });
+function drawBG(t) {
+  const c = bg;
+  const g = c.createRadialGradient(W * .42, H * .45, 40, W * .42, H * .5, W * .62);
+  g.addColorStop(0, '#36a84c'); g.addColorStop(.45, '#2a8c3e'); g.addColorStop(1, '#14552a');
+  c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // light rays from above
+  c.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 11; i++) { const ox = 300 + i * 260 + Math.sin(t * .2 + i) * 40, oy = -260, a = PI / 2 + Math.sin(t * .3 + i * 1.9) * .18 + (i - 5) * .05, len = 1300, wd = .05 + (i % 3) * .02;
+    const lg = c.createLinearGradient(ox, oy, ox + Math.cos(a) * len, oy + Math.sin(a) * len); const al = .035 + .025 * Math.sin(t * .8 + i * 2.3);
+    lg.addColorStop(0, `rgba(200,255,200,${al})`); lg.addColorStop(.75, 'rgba(200,255,200,0)'); c.fillStyle = lg;
+    c.beginPath(); c.moveTo(ox, oy); c.lineTo(ox + Math.cos(a - wd) * len, oy + Math.sin(a - wd) * len); c.lineTo(ox + Math.cos(a + wd) * len, oy + Math.sin(a + wd) * len); c.closePath(); c.fill(); }
+  // big shine band sweeping across the whole screen
+  const sh = seg(t, 9.4, 11.2); if (sh > 0 && sh < 1) { const x = lerp(-600, W + 600, eio(sh)), lg = c.createLinearGradient(x - 260, 0, x + 260, 0);
+    lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(.5, `rgba(255,255,255,${.12 * Math.sin(PI * sh)})`); lg.addColorStop(1, 'rgba(255,255,255,0)');
+    c.save(); c.transform(1, 0, -.35, 1, 140, 0); c.fillStyle = lg; c.fillRect(x - 300, 0, 600, H); c.restore(); }
+  // bubbles
+  c.globalCompositeOperation = 'source-over';
+  BUB.forEach(b => { const y = H + 20 - ((b.y0 + t * b.v) % 1000), x = b.x + Math.sin(t * 1.4 + b.ph) * 6, al = .12 + b.z * .3;
+    c.globalAlpha = al; c.strokeStyle = '#fff'; c.lineWidth = .7; c.beginPath(); c.arc(x, y, b.r, 0, 2 * PI); c.stroke();
+    c.globalAlpha = al * .8; c.fillStyle = '#fff'; c.beginPath(); c.arc(x - b.r * .35, y - b.r * .35, Math.max(.4, b.r * .22), 0, 2 * PI); c.fill(); });
+  c.globalAlpha = 1;
+  // equaliser bars along the bottom, pumping to the beat
+  const grow = eo(seg(t, .2, 1.6)), beat = BEAT(t), bw = W / NB;
+  for (let i = 0; i < NB; i++) { const b = BARS[i], wave = .55 + .45 * Math.sin(t * b.f * 2.2 + b.p + i * .21);
+    const h = grow * (14 + 120 * b.a * wave * (.55 + .45 * beat) * (.6 + .4 * Math.sin(i * .09 + t * .7)));
+    c.fillStyle = 'rgba(150,225,150,.16)'; c.fillRect(i * bw + bw * .18, H - h, bw * .64, h);
+    c.fillStyle = 'rgba(190,255,190,.32)'; c.fillRect(i * bw + bw * .18, H - h, bw * .64, 2); }
+  // vignette
+  const vg = c.createLinearGradient(0, 0, 0, H); vg.addColorStop(0, 'rgba(0,30,8,.25)'); vg.addColorStop(.3, 'rgba(0,0,0,0)'); vg.addColorStop(.8, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,30,8,.35)');
+  c.fillStyle = vg; c.fillRect(0, 0, W, H);
+}
+function drawArt(t) {
+  const c = ac; c.clearRect(0, 0, W, H);
+  // rings around the disc, drawing on then turning slowly with the beat
+  const rq = eio(seg(t, .9, 2.6)), beat = BEAT(t) * seg(t, 2.6, 3.4);
+  c.save(); c.translate(DISC[0], DISC[1]); c.lineCap = 'round';
+  [[DISC[2] + 26, .45, 1.6, 0, 1], [DISC[2] + 52, .25, 1, PI * .6, -1], [DISC[2] + 84, .14, .8, PI * 1.3, 1]].forEach(([r, a, lw, ph, dir], i) => {
+    c.strokeStyle = `rgba(255,255,255,${a})`; c.lineWidth = lw + beat * 1.2; const st = ph + dir * t * .12;
+    c.setLineDash(i === 1 ? [3, 9] : []); c.beginPath(); c.arc(0, 0, r + beat * 4, st, st + rq * 2 * PI * (i === 2 ? .55 : 1)); c.stroke(); });
+  c.setLineDash([]); c.restore();
+  // artist: iris reveal from the disc centre, settling zoom, slow breathing
+  const iq = eio(seg(t, .3, 2.0)); if (iq <= 0 || !artImg.complete) return;
+  const sc = lerp(1.08, 1, eo(seg(t, .3, 3.2))) * (1 + .012 * Math.sin(t * .5) * seg(t, 4, 6));
+  c.save(); c.beginPath(); c.arc(DISC[0], DISC[1], lerp(0, 1150, iq), 0, 2 * PI); c.clip();
+  c.translate(DISC[0], DISC[1]); c.scale(sc, sc); c.translate(-DISC[0] + lerp(60, 0, eo(seg(t, .3, 2.6))), -DISC[1]);
+  c.drawImage(artImg, AX0, 0, ART.w / 2, H); c.restore();
+}
+
+/* ---------------- timeline ---------------- */
+const V3 = new Vector3();
+window.seek = function (t) {
+  t = clamp(t, 0, D - 1e-6);
+  /* Heineken: star flies in with a turn; letters rise; EST / 1873; (R) */
+  const sk = seg(t, 1.3, 2.9), se = eo4(sk);
+  STAR.visible = sk > 0; STAR.position.z = lerp(-14000, 0, se);
+  STAR.rotation.set(lerp(.5, 0, se), lerp(-2 * PI, 0, eo5(sk)) + 2 * PI * eio(seg(t, 13.0, 14.1)), lerp(-.3, 0, se));
+  const land = t - 2.88; STAR.scale.setScalar(1 + (land > 0 ? Math.exp(-land * 6) * Math.sin(land * 22) * .05 : 0));
+  HW.forEach((L, i) => { const q = seg(t, 2.3 + i * .06, 2.95 + i * .06); L.g.visible = q > 0; L.g.position.y = L.home.y - (1 - back(q, 1.5)) * 40 * HEI_S; L.g.rotation.x = (1 - eo(q)) * PI * .45; });
+  const ek = eo4(seg(t, 3.0, 3.6)); [[EST, 1], [Y1873, -1]].forEach(([o, s]) => { o.g.visible = ek > 0; o.g.position.x = o.home.x + (1 - ek) * 14 * HEI_S * s; o.g.scale.setScalar(Math.max(.001, ek)); });
+  const rk = seg(t, 3.3, 3.8); REG.g.visible = rk > 0; REG.g.scale.setScalar(Math.max(.001, back(rk, 2)));
+  /* Nasty C: oval flips in on Y with a spring, letters pop */
+  NC.forEach((L, i) => { if (L.oval) { const q = seg(t, 2.3, 3.1), s = spring(seg(t, 2.3, 3.8), 2.2, 4.6); L.g.visible = q > 0; L.g.rotation.set(0, (1 - s) * PI * .85, 0); L.g.position.z = lerp(-300, 0, eo4(q)); }
+    else { const q = seg(t, 2.75 + i * .08, 3.25 + i * .08); L.g.visible = q > 0; L.g.scale.setScalar(Math.max(.001, back(q, 2.2))); L.g.rotation.set(0, 0, (1 - eo(q)) * -.6); } });
+  /* Strictly Soul: letters swing in from depth, 'Soul' flips up, dots bounce, (c) spins */
+  ssK('top').forEach((it, i) => { const t0 = 3.4 + i * .09, q = seg(t, t0, t0 + 1.1), s = spring(seg(t, t0, t0 + 1.5), 2.6, 4.6);
+    it.g.visible = q > 0; it.g.position.set(it.home.x - (1 - eo4(q)) * 120, it.home.y + (1 - eo4(q)) * 40, lerp(-1200, 0, eo4(q))); it.g.rotation.set((1 - s) * .5, (1 - s) * -PI * .75, 0); });
+  ssK('bot').forEach((it, i) => { const t0 = 4.1 + i * .1, q = seg(t, t0, t0 + .8), s = spring(seg(t, t0, t0 + 1.4), 2.4, 4.4);
+    it.g.visible = q > 0; it.g.position.set(it.home.x, it.home.y - (1 - eo4(q)) * 150, lerp(-250, 0, eo4(q))); it.g.rotation.set((1 - s) * PI * .9, 0, 0); });
+  ssK('idot').forEach(it => { const q = seg(t, 4.6, 5.3); it.g.visible = q > 0; it.g.position.y = it.home.y + (1 - bounce(q)) * 220; });
+  ssK('dot').forEach(it => { const q = seg(t, 4.9, 5.7); it.g.visible = q > 0; it.g.position.y = it.home.y + (1 - bounce(q)) * 330; });
+  ssK('copy').forEach(it => { const q = seg(t, 5.2, 5.9); it.g.visible = q > 0; it.g.scale.setScalar(Math.max(.001, back(q, 2))); it.g.rotation.y = (1 - eo(q)) * PI * 3; });
+  /* hero: each lockup sways on its own phase */
+  const sw = seg(t, 5.6, 7);
+  SSG.rotation.set(Math.sin(t * .6) * .05 * sw, Math.sin(t * .45) * .16 * sw, 0);
+  NCG.rotation.set(Math.sin(t * .55 + 1) * .05 * sw, Math.sin(t * .5 + 2) * .2 * sw, 0);
+  HG.rotation.set(Math.sin(t * .5 + 2) * .05 * sw, Math.sin(t * .42 + 4) * .2 * sw, 0);
+  /* glints across the red star + light sweeps over the extrusions */
+  const gi = [[6.6, 7.6], [11.6, 12.6], [15.4, 16.4]].find(([a, b]) => t > a && t < b);
+  GL.k.value = gi ? .7 : 0; GL.u.value = gi ? lerp(-1.2, 1.2, eio(seg(t, ...gi))) : -9;
+  const s1 = seg(t, 6.2, 8.4), s2 = seg(t, 12.0, 14.2);
+  sweep.position.set(lerp(-1400, 400, s1 > 0 && s1 < 1 ? s1 : s2), 200, 600); sweep.intensity = 3 * Math.sin(PI * s1) + 3 * Math.sin(PI * s2);
+  renderer.render(scene, cam);
+  drawBG(t); drawArt(t);
+  /* fx: divider line + flash on the star landing + fade from black */
+  fx.clearRect(0, 0, W, H);
+  const dv = eio(seg(t, 5.5, 6.3)); if (dv > 0) { const g = fx.createLinearGradient(0, 160, 0, 640); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    fx.fillStyle = g; fx.fillRect(DIV_X - 1, 400 - 240 * dv, 2, 480 * dv); }
+  const fl = seg(t, 2.85, 3.7); if (fl > 0 && fl < 1) { STAR.getWorldPosition(V3); V3.project(cam); const x = (V3.x + 1) / 2 * W, y = (1 - V3.y) / 2 * H, a = Math.sin(PI * Math.pow(fl, .35));
+    fx.globalCompositeOperation = 'lighter'; const rg = fx.createRadialGradient(x, y, 0, x, y, 140); rg.addColorStop(0, `rgba(255,255,255,${.7 * a})`); rg.addColorStop(.3, `rgba(255,120,100,${.25 * a})`); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    fx.fillStyle = rg; fx.fillRect(x - 150, y - 150, 300, 300); const sg = fx.createLinearGradient(x - 420, 0, x + 420, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, `rgba(255,255,255,${.8 * a})`); sg.addColorStop(1, 'rgba(255,255,255,0)');
+    fx.fillStyle = sg; fx.fillRect(x - 420, y - 1.2, 840, 2.4); fx.globalCompositeOperation = 'source-over'; }
+  const fi = eo(seg(t, 0, .7)); if (fi < 1) { fx.fillStyle = `rgba(0,0,0,${1 - fi})`; fx.fillRect(0, 0, W, H); }
+};
+window.seek(0);
+artImg.onload = () => window.seek(0);
+if (!location.search.includes('render')) { const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H); STG.style.transform = `scale(${s})`; STG.style.left = (innerWidth - W * s) / 2 + 'px'; STG.style.top = (innerHeight - H * s) / 2 + 'px'; };
+  addEventListener('resize', fit); fit(); const t0 = performance.now(); (function loop() { seek(((performance.now() - t0) / 1000) % D); requestAnimationFrame(loop); })(); }
+}
+</script></body></html>
