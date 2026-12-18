@@ -10,7 +10,7 @@ const run = (args) => new Promise((res, rej) => { const p = spawn('ffmpeg', args
 const url = pathToFileURL(path.resolve(html)).href + '?render' + (process.env.Q || '');
 const browser = await chromium.launch({ args: ['--allow-file-access-from-files', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 async function openPage(V) {
-  const page = await browser.newPage({ viewport: { width: V ? V.w : 800, height: V ? V.h : 600 } });
+  const page = await browser.newPage({ viewport: { width: V ? V.w : 800, height: V ? V.h : 600 }, deviceScaleFactor: +(process.env.SCALE || 1) });
   page.on('pageerror', e => console.error('PAGE ERROR', e.message));
   await page.goto(url); await page.waitForFunction(() => window.VIDEO && typeof window.seek === 'function');
   await page.evaluate(async () => { await document.fonts.ready; });

@@ -12,7 +12,11 @@ html,body{background:#000;overflow:hidden;width:100%;height:100%}
 __THREE__
 {
 const DATA = __DATA__;
-const W = 640, H = 1024, D = 15;
+const QS = new URLSearchParams(location.search), ALPHA = QS.has('alpha');
+const W = +QS.get('w') || 640, H = +QS.get('h') || 1024, PR = +QS.get('pr') || 1, D = 15;   // ?alpha&w=1280&h=720&pr=3 -> transparent 4K
+const STG = document.getElementById('stage'); STG.style.width = W + 'px'; STG.style.height = H + 'px';
+if (ALPHA) { document.documentElement.style.background = document.body.style.background = STG.style.background = 'transparent'; document.getElementById('bg').style.display = 'none'; }
+for (const id of ['bg', 'fx']) { const c = document.getElementById(id); c.width = W * PR; c.height = H * PR; c.style.width = W + 'px'; c.style.height = H + 'px'; c.getContext('2d').scale(PR, PR); }
 window.VIDEO = { w: W, h: H, duration: D };
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg = (t, a, b) => clamp((t - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k, PI = Math.PI;
 const eo = x => 1 - Math.pow(1 - clamp(x), 3), eo4 = x => 1 - Math.pow(1 - clamp(x), 4), eo5 = x => 1 - Math.pow(1 - clamp(x), 5);
@@ -22,14 +26,14 @@ const back = (x, c = 1.7) => { x = clamp(x); return 1 + (c + 1) * Math.pow(x - 1
 const WHITE = '#FFFFFF', RED = '#D00103';
 
 /* layout: PDF units -> pixels. Lockup box x 412.8..630.4, y 178..297.2 */
-const S = 2.55, LC = [521.6, 237.6], LSY = 470;            // lockup centre on screen (320, LSY)
+const S = 2.55, LC = [521.6, 237.6], LSY = ALPHA ? H / 2 : 470;            // lockup centre on screen (320, LSY)
 const STAR_C = [521.2, 214.35], BASE = 295.8;
 const sx = x => W / 2 + (x - LC[0]) * S, sy = y => LSY + (y - LC[1]) * S;   // PDF -> screen px
 const FLOOR = sy(BASE) + 3;
 
 /* ---------------- 3D ---------------- */
 const renderer = new WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.setClearColor(0, 0);
+renderer.setPixelRatio(PR); renderer.setSize(W, H); renderer.setClearColor(0, 0);
 renderer.outputColorSpace = SRGBColorSpace; renderer.toneMapping = NoToneMapping;
 document.getElementById('stage').insertBefore(renderer.domElement, document.getElementById('fx'));
 const scene = new Scene();
@@ -96,7 +100,7 @@ const setA = (o, a) => { o.f.uniforms.a.value = a; o.s.opacity = a; o.p.visible 
 
 /* ---------------- 2D: background + fx ---------------- */
 const bg = document.getElementById('bg').getContext('2d'), fx = document.getElementById('fx').getContext('2d');
-const off = document.createElement('canvas'); off.width = W; off.height = H; const oc = off.getContext('2d');
+const off = document.createElement('canvas'); off.width = W * PR; off.height = H * PR; const oc = off.getContext('2d'); oc.scale(PR, PR);
 let rs = 11; const R = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
 const BUB = Array.from({ length: 95 }, () => { const z = R(); return { x: R() * W, y0: R() * 1200, v: 40 + z * 170, r: 1 + z * z * 6.5, ph: R() * 6.28, w: 3 + R() * 7, z }; });
 const BOKEH = Array.from({ length: 16 }, () => ({ x: R() * W, y: R() * H, r: 30 + R() * 90, v: 6 + R() * 14, ph: R() * 6.28, a: .025 + R() * .045 }));
@@ -137,11 +141,11 @@ function drawBG(t, intro, refl, starScr, energy) {
   // reflection of the 3D logo on a glossy floor
   if (refl > 0) {
     oc.globalCompositeOperation = 'source-over'; oc.clearRect(0, 0, W, H);
-    oc.save(); oc.translate(0, 2 * FLOOR); oc.scale(1, -1); oc.drawImage(renderer.domElement, 0, 0); oc.restore();
+    oc.save(); oc.translate(0, 2 * FLOOR); oc.scale(1, -1); oc.drawImage(renderer.domElement, 0, 0, W, H); oc.restore();
     oc.globalCompositeOperation = 'destination-in';
     const mg = oc.createLinearGradient(0, FLOOR, 0, FLOOR + 150); mg.addColorStop(0, 'rgba(0,0,0,.24)'); mg.addColorStop(1, 'rgba(0,0,0,0)');
     oc.fillStyle = mg; oc.fillRect(0, 0, W, H); oc.clearRect(0, 0, W, FLOOR);
-    c.globalAlpha = refl; c.drawImage(off, 0, 0); c.globalAlpha = 1;
+    c.globalAlpha = refl; c.drawImage(off, 0, 0, W, H); c.globalAlpha = 1;
   }
   // vignette
   const vg = c.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,10,2,.55)');
@@ -198,13 +202,13 @@ window.seek = function (t) {
   renderer.render(scene, cam);
   /* 2D layers */
   const intro = eo(seg(t, 0, .8)), refl = eo(seg(t, 4.3, 5.4)), energy = 1 - .4 * seg(t, 4, 6);
-  drawBG(t, intro, refl, null, energy);
+  if (!ALPHA) drawBG(t, intro, refl, null, energy);
   fx.clearRect(0, 0, W, H);
   const [stx, sty] = screenOf(STAR);
   flare(fx, stx, sty, seg(t, 4.3, 5.3), true); sparks(fx, stx, sty, seg(t, 4.36, 5.5));
   flare(fx, stx, sty, seg(t, 11.15, 11.95), false); sparks(fx, stx, sty, seg(t, 11.2, 12.3), .8);
   fx.globalCompositeOperation = 'source-over';
-  if (intro < 1) { fx.fillStyle = `rgba(0,0,0,${1 - intro})`; fx.fillRect(0, 0, W, H); }
+  if (ALPHA) STG.style.opacity = intro; else if (intro < 1) { fx.fillStyle = `rgba(0,0,0,${1 - intro})`; fx.fillRect(0, 0, W, H); }
 };
 seek(0);
 if (!location.search.includes('render')) { const st = document.getElementById('stage'); const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H); st.style.transform = `scale(${s})`; st.style.left = (innerWidth - W * s) / 2 + 'px'; st.style.top = (innerHeight - H * s) / 2 + 'px'; };
