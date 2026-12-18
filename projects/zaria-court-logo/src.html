@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Zaria Court - 3D Logo Animation (alpha)</title>
+<style>
+*{margin:0;padding:0}
+html,body{background:transparent;overflow:hidden;width:100%;height:100%}
+body.preview{background:#111}
+#stage{position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0}
+#stage canvas{position:absolute;left:0;top:0}
+</style></head><body>
+<div id="stage"><canvas id="fx"></canvas></div>
+<script type="module">
+__THREE__
+{
+// colours sampled from the supplied logo
+const COL = { white: '#FFFFFF', yellow: '#ECAA1E', red: '#C32033', green: '#017955' };
+const SIDE = { white: '#d8d8d8', yellow: '#b9820f', red: '#8e1424', green: '#015a3f' };
+const RAW = __PATHS__;
+const QS = new URLSearchParams(location.search);
+const W = +QS.get('w') || 1280, H = +QS.get('h') || 720, PR = +QS.get('pr') || 1, D = 12;
+window.VIDEO = { w: W, h: H, duration: D };
+const STG = document.getElementById('stage'); STG.style.width = W + 'px'; STG.style.height = H + 'px';
+const FXC = document.getElementById('fx'); FXC.width = W * PR; FXC.height = H * PR; FXC.style.width = W + 'px'; FXC.style.height = H + 'px';
+const fx = FXC.getContext('2d'); fx.scale(PR, PR);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg = (t, a, b) => clamp((t - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k, PI = Math.PI;
+const eo = x => 1 - Math.pow(1 - clamp(x), 3), eo4 = x => 1 - Math.pow(1 - clamp(x), 4);
+const eio = x => (x = clamp(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const spring = (x, f = 2.4, z = 4.6) => x <= 0 ? 0 : 1 - Math.exp(-z * x) * Math.cos(f * PI * x);
+
+/* source px: logo box x 170..616, y 179..756 */
+const LC = [393, 467.5], S = 540 / 577 * (W / 1280);
+const DEPTH = 44 * S, BEV = 3 * S;
+
+const renderer = new WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(PR); renderer.setSize(W, H); renderer.setClearColor(0, 0);
+renderer.outputColorSpace = SRGBColorSpace; renderer.toneMapping = NoToneMapping;
+STG.insertBefore(renderer.domElement, FXC);
+const scene = new Scene();
+scene.add(new HemisphereLight(0xffffff, 0x333333, 1.15));
+const key = new DirectionalLight(0xffffff, 2.2); key.position.set(-4, 5, 6); scene.add(key);
+const rim = new DirectionalLight(0xffe0b0, 1.6); rim.position.set(6, -2, -3); scene.add(rim);
+const sweep = new PointLight(0xffffff, 0, 0, 0); scene.add(sweep);
+const FOV = 26, DIST = (H / 2) / Math.tan(FOV / 2 * PI / 180);
+const cam = new PerspectiveCamera(FOV, W / H, 10, 20000); cam.position.set(0, 0, DIST); cam.lookAt(0, 0, 0);
+
+function parse(d, ox, oy) { const sp = new ShapePath(), tk = d.match(/[MLCZ]|-?[\d.]+/g); let i = 0, c = '';
+  const pt = () => { const x = parseFloat(tk[i++]), y = parseFloat(tk[i++]); return [(x - ox) * S, -(y - oy) * S]; };
+  while (i < tk.length) { if (/[MLCZ]/.test(tk[i])) c = tk[i++];
+    if (c === 'M') { sp.moveTo(...pt()); c = 'L'; } else if (c === 'L') sp.lineTo(...pt()); else if (c === 'C') { const a = pt(), b = pt(), e = pt(); sp.bezierCurveTo(...a, ...b, ...e); } else if (c === 'Z') { const p = sp.currentPath; if (p && p.curves.length) p.closePath(); } }
+  return sp.subPaths[0]; }
+const bbox = d => { const n = d.match(/-?[\d.]+/g).map(Number); const xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+
+const LOGO = new Group(); scene.add(LOGO);
+const PC = {};
+for (const name of ['white', 'yellow', 'red', 'green']) {
+  const d = RAW[name].filter(d => { const b = bbox(d); return b[2] - b[0] < 700; }).sort((a, b) => b.length - a.length)[0];
+  const b = bbox(d), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+  const sh = new Shape(); sh.curves = parse(d, cx, cy).curves;
+  const geo = new ExtrudeGeometry(sh, { depth: DEPTH, bevelEnabled: true, bevelThickness: BEV, bevelSize: BEV * .45, bevelSegments: 4, curveSegments: 10 });
+  geo.translate(0, 0, -DEPTH / 2);
+  const mesh = new Mesh(geo, [new MeshBasicMaterial({ color: COL[name] }), new MeshStandardMaterial({ color: SIDE[name], roughness: .45, metalness: .05 })]);
+  const g = new Group(); g.add(mesh); LOGO.add(g);
+  const home = new Vector3((cx - LC[0]) * S, -(cy - LC[1]) * S, 0);
+  PC[name] = { g, home };
+}
+// the diagonal gap between the triangles (source px), for the light streak
+const DIAG = [[205, 590], [520, 350]].map(([x, y]) => new Vector3((x - LC[0]) * S, -(y - LC[1]) * S, DEPTH / 2 + BEV));
+
+const pose = (p, q, s, from, rot) => {   // q: travel 0..1, s: spring 0..1
+  p.g.visible = q > 0;
+  p.g.position.set(lerp(from[0], p.home.x, eo4(q)), lerp(from[1], p.home.y, eo4(q)), lerp(from[2], 0, eo4(q)));
+  p.g.rotation.set(rot[0] * (1 - s), rot[1] * (1 - s), rot[2] * (1 - s)); };
+const V3 = new Vector3();
+const scr = v => { V3.copy(v).applyMatrix4(LOGO.matrixWorld).project(cam); return [(V3.x + 1) / 2 * W, (1 - V3.y) / 2 * H]; };
+
+window.seek = function (t) {
+  t = clamp(t, 0, D - 1e-6);
+  const k = 1 / S;
+  /* assembly: bars sweep in from opposite sides, triangles fall and rise into the Z */
+  pose(PC.green, seg(t, 0, 1.3), spring(seg(t, 0, 1.9)), [-900 * S, PC.green.home.y - 120 * S, -500 * S], [0, PI * .45, .12]);
+  pose(PC.white, seg(t, .3, 1.6), spring(seg(t, .3, 2.2)), [900 * S, PC.white.home.y + 120 * S, -500 * S], [0, -PI * .45, -.12]);
+  pose(PC.yellow, seg(t, 1.05, 2.25), spring(seg(t, 1.05, 2.7)), [PC.yellow.home.x - 160 * S, PC.yellow.home.y + 520 * S, -200 * S], [PI * .5, 0, -.5]);
+  pose(PC.red, seg(t, 1.3, 2.5), spring(seg(t, 1.3, 2.95)), [PC.red.home.x + 160 * S, PC.red.home.y - 520 * S, -200 * S], [-PI * .5, 0, -.5]);
+  /* exploded view: layers separate in depth, then close up again */
+  const ex = Math.sin(PI * eio(seg(t, 6.2, 8.0)));
+  PC.white.g.position.z += ex * 150 * S; PC.yellow.g.position.z += ex * 50 * S; PC.red.g.position.z -= ex * 50 * S; PC.green.g.position.z -= ex * 150 * S;
+  PC.yellow.g.position.x -= ex * 14 * S; PC.red.g.position.x += ex * 14 * S;
+  /* whole logo: arrives turned, then hero sway, then settles flat */
+  const sw = seg(t, 3.0, 4.2) * (1 - eio(seg(t, 9.4, 10.8)));
+  const arr = eio(seg(t, 0, 3.2));
+  LOGO.rotation.set(lerp(.22, 0, arr) + Math.sin((t - 3) * .7) * .08 * sw + ex * .12, lerp(-.55, 0, arr) + Math.sin((t - 3) * .5) * .36 * sw + ex * .5, 0);
+  LOGO.position.z = lerp(-260 * S, 0, arr);
+  /* light sweeps */
+  const s1 = seg(t, 3.4, 5.4), s2 = seg(t, 8.6, 10.4);
+  sweep.position.set(lerp(-800, 800, s1 > 0 && s1 < 1 ? s1 : s2) * S, 260 * S, 380 * S);
+  sweep.intensity = 2.6 * Math.sin(PI * s1) + 2.6 * Math.sin(PI * s2);
+  renderer.render(scene, cam);
+  /* a streak of light runs up the diagonal once the Z locks together (and again at the end) */
+  fx.clearRect(0, 0, W, H);
+  for (const [a, b] of [[2.6, 3.4], [10.6, 11.4]]) { const q = seg(t, a, b); if (q <= 0 || q >= 1) continue;
+    const [x0, y0] = scr(DIAG[0]), [x1, y1] = scr(DIAG[1]), e = eio(q), x = lerp(x0, x1, e), y = lerp(y0, y1, e), al = Math.sin(PI * q);
+    fx.globalCompositeOperation = 'lighter';
+    const g = fx.createRadialGradient(x, y, 0, x, y, 60 * S); g.addColorStop(0, `rgba(255,255,255,${.9 * al})`); g.addColorStop(.3, `rgba(255,240,200,${.35 * al})`); g.addColorStop(1, 'rgba(255,240,200,0)');
+    fx.fillStyle = g; fx.fillRect(x - 70 * S, y - 70 * S, 140 * S, 140 * S);
+    const tl = fx.createLinearGradient(lerp(x0, x1, Math.max(0, e - .35)), lerp(y0, y1, Math.max(0, e - .35)), x, y);
+    tl.addColorStop(0, 'rgba(255,255,255,0)'); tl.addColorStop(1, `rgba(255,255,255,${.7 * al})`);
+    fx.strokeStyle = tl; fx.lineWidth = 2.5 * S; fx.lineCap = 'round'; fx.beginPath(); fx.moveTo(lerp(x0, x1, Math.max(0, e - .35)), lerp(y0, y1, Math.max(0, e - .35))); fx.lineTo(x, y); fx.stroke();
+    fx.globalCompositeOperation = 'source-over'; }
+};
+seek(0);
+if (!location.search.includes('render')) { document.body.classList.add('preview'); const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H); STG.style.transform = `scale(${s})`; STG.style.left = (innerWidth - W * s) / 2 + 'px'; STG.style.top = (innerHeight - H * s) / 2 + 'px'; };
+  addEventListener('resize', fit); fit(); const t0 = performance.now(); (function loop() { seek(((performance.now() - t0) / 1000) % D); requestAnimationFrame(loop); })(); }
+}
+</script></body></html>
