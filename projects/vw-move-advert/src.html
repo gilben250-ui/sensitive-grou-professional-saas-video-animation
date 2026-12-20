@@ -446,7 +446,10 @@ window.seek = function (t) {
     riseText(fx, 'Need a ride?', W / 2, 530, 82, 2.0, 4.3, lt, { hl: [7, 12] });
   } else if (t < CUT.D) {                            /* ---------- C: book on the app ---------- */
     const lt = t - CUT.C;
-    bg.save(); bg.filter = 'blur(14px)'; bg.translate(W / 2, 1300); bg.scale(1.25, 1.25); bg.translate(-W / 2, -1300); drawCity(bg, 90 + lt * 10, t); bg.restore();
+    if (!window.BLURC) { const cv = document.createElement('canvas'); cv.width = W * PR; cv.height = H * PR; const k = cv.getContext('2d'); k.scale(PR, PR);
+      k.translate(W / 2, 1300); k.scale(1.25, 1.25); k.translate(-W / 2, -1300); drawCity(k, 120, 0);
+      const out = document.createElement('canvas'); out.width = W * PR; out.height = H * PR; const o = out.getContext('2d'); o.filter = `blur(${14 * PR}px)`; o.drawImage(cv, 0, 0); window.BLURC = out; }
+    bg.save(); bg.translate(W / 2, H / 2); bg.scale(1 + lt * .01, 1 + lt * .01); bg.drawImage(window.BLURC, -W / 2, -H / 2, W, H); bg.restore();
     bg.fillStyle = 'rgba(4,12,34,.55)'; bg.fillRect(0, 0, W, H);
     const pin = eo5(seg(lt, 0, .8)), pout = ei(seg(lt, 5.25, 5.7));
     drawPhone(bg, W / 2, lerp(1900, 1130, pin) - pout * 60, lerp(.9, 1, pin) * (1 + .02 * Math.sin(lt * 1.5)), lt);
