@@ -460,3 +460,21 @@ if __name__ == '__main__':
             f0, f1 = map(int, rg.split('-')); render_frames(S, f0, f1, a[2], pose, ANIM(S), float(a[3]) if len(a) > 3 else 1)
     elif mode == 'fcar':
         S = build_fcar_scene(); render_frames(S, int(a[1]), int(a[2]), a[3], pose_fcar, [S['car'], *S['wheels']], float(a[4]) if len(a) > 4 else 1)
+    elif mode == 'save':     # a[1] = output folder: writes the editable .blend files
+        out = os.path.abspath(a[1]); os.makedirs(out, exist_ok=True)
+        S = build_world_scene(); sc = bpy.context.scene
+        keyframe_range(S, 0, round(CUT['F'] * FPS), pose, ANIM(S))
+        sc.frame_start, sc.frame_end, sc.frame_current = 0, round(CUT['F'] * FPS) - 1, 280
+        sc.render.resolution_percentage = 100
+        try: bpy.ops.file.pack_all()
+        except Exception as e: print('pack:', e)
+        bpy.ops.wm.save_as_mainfile(filepath=out + '/VW-Move-World.blend', compress=True)
+        S = build_fcar_scene(); sc = bpy.context.scene
+        f0, f1 = round(CUT['F'] * FPS), 900
+        keyframe_range(S, f0, f1, pose_fcar, [S['car'], *S['wheels']])
+        sc.frame_start, sc.frame_end, sc.frame_current = f0, f1 - 1, 880
+        sc.render.resolution_percentage = 100
+        try: bpy.ops.file.pack_all()
+        except Exception as e: print('pack:', e)
+        bpy.ops.wm.save_as_mainfile(filepath=out + '/VW-Move-EndCar.blend', compress=True)
+        print('SAVED', out)
