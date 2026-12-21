@@ -11,6 +11,8 @@ Axes: X along the road, Y into the city (away from camera), Z up. Metres.
 import bpy, bmesh, math, random, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import polo
+import human
+import avatar
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -348,11 +350,11 @@ def show(o, v): o.scale = (1, 1, 1) if v else (0, 0, 0)
 def pose(t, S):
     """set every animated object for time t (seconds); returns False when no 3D world shot is active"""
     car, wheels, traf, man, cam = S['car'], S['wheels'], S['traf'], S['man'], S['cam']
-    man_root, armR, fore = man
+    man_root, rig = man
     def roll(ws, x):
         for w in ws: w.rotation_euler = (0, x / CAR_R, 0)
-    def man_set(lift, vis):
-        armR.rotation_euler = (lift * .9, 0, 0); fore.rotation_euler = (lift * 1.5, 0, 0)
+    def man_set(lift, vis, walk=None):
+        human.pose_man(rig, lift, walk, t)
         show(man_root, vis)
     for c, ws in traf: show(c, False)
     if CUT['B'] <= t < CUT['C']:
@@ -372,7 +374,8 @@ def pose(t, S):
         car.rotation_euler = (0, -(wob(seg(lt, 1.75, 2.9), 1.1, 4.5) * .025 - seg(lt, 3.7, 4.1) * (1 - seg(lt, 4.1, 4.8)) * .012), 0); roll(wheels, x)
         gi = eio(seg(lt, 2.3, 3.2))
         man_root.location = b3(lerp(0, .55, gi), .18, lerp(-4.7, -3.35, gi)); man_root.rotation_euler = (0, 0, -PI / 2 - lerp(0, -.9, seg(lt, 1.6, 2.3)))
-        man_set(1 - seg(lt, 1.1, 1.6), lt < 3.0)
+        wq = seg(lt, 2.3, 3.2)
+        man_set(1 - seg(lt, 1.1, 1.6), lt < 3.0, (gi * 1.45) / .72 if 0 < wq < 1 else None)
         k = eio(seg(lt, 0, 5.4))
         look(cam, b3(lerp(9.5, 5.2, k) + lv * 9, lerp(1.0, 1.7, k), lerp(6.5, 9.6, k)), b3(lerp(-1.2, 1.0, k) + lv * 20, 1.1, -2.8), 24)
         return True
@@ -390,7 +393,7 @@ def build_world_scene():
     build_city()
     car, wheels = polo.build_polo('hero')
     traf = [polo.build_polo('traf%d' % i, col, False) for i, col in enumerate([(.03, .06, .12), (.35, .02, .03)])]
-    man = build_person()
+    man = avatar.build_avatar('man')
     cd = bpy.data.cameras.new('cam'); cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 24; cd.clip_end = 3000
     cam = bpy.data.objects.new('cam', cd); bpy.context.collection.objects.link(cam); bpy.context.scene.camera = cam
     return dict(car=car, wheels=wheels, traf=traf, man=man, cam=cam)
@@ -412,7 +415,7 @@ def pose_fcar(t, S):
     S['car'].location = (cx, 0, 0); S['car'].rotation_euler = (0, 0, lerp(0, -.55, eio(seg(lt, 2.4, 4.2))) - .08 * math.sin(lt * .5) * seg(lt, 4.2, 5))
     for w in S['wheels']: w.rotation_euler = (0, cx / CAR_R, 0)
 
-ANIM = lambda S: [S['car'], S['cam'], S['man'][0], S['man'][1], S['man'][2], *S['wheels'], *[c for c, _ in S['traf']], *[w for _, ws in S['traf'] for w in ws]]
+ANIM = lambda S: [S['car'], S['cam'], S['man'][0], S['man'][1], *S['wheels'], *[c for c, _ in S['traf']], *[w for _, ws in S['traf'] for w in ws]]
 def keyframe_range(S, f0, f1, posefn, objs):
     sc = bpy.context.scene
     for f in range(f0 - 1, f1 + 1):
@@ -420,6 +423,8 @@ def keyframe_range(S, f0, f1, posefn, objs):
         for o in objs:
             o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
             o.keyframe_insert('scale', frame=f)
+            if o.type == 'ARMATURE':
+                for pb in o.pose.bones: pb.keyframe_insert('rotation_quaternion', frame=f)
     for o in objs:
         ad = o.animation_data
         if ad and ad.action:
