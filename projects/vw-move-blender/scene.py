@@ -9,6 +9,8 @@ Builds Kigali at sunset, the white Move SUV and the passenger, animates the same
 Axes: X along the road, Y into the city (away from camera), Z up. Metres.
 """
 import bpy, bmesh, math, random, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import polo
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -341,7 +343,7 @@ def b3(x, y, z): return Vector((x, -z, y))
 def look(cam, pos, tgt, lens=None):
     cam.location = pos; d = tgt - pos; cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     if lens: cam.data.lens = lens
-CAR_R = .385
+CAR_R = polo.CAR_R
 def show(o, v): o.scale = (1, 1, 1) if v else (0, 0, 0)
 def pose(t, S):
     """set every animated object for time t (seconds); returns False when no 3D world shot is active"""
@@ -386,8 +388,8 @@ def pose(t, S):
 def build_world_scene():
     reset(); world(False)
     build_city()
-    car, wheels = build_car('hero')
-    traf = [build_car('traf%d' % i, col, False) for i, col in enumerate([(.03, .06, .12), (.35, .02, .03)])]
+    car, wheels = polo.build_polo('hero')
+    traf = [polo.build_polo('traf%d' % i, col, False) for i, col in enumerate([(.03, .06, .12), (.35, .02, .03)])]
     man = build_person()
     cd = bpy.data.cameras.new('cam'); cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 24; cd.clip_end = 3000
     cam = bpy.data.objects.new('cam', cd); bpy.context.collection.objects.link(cam); bpy.context.scene.camera = cam
@@ -396,7 +398,7 @@ def build_world_scene():
 def build_fcar_scene():
     reset(); world(True)
     sc = bpy.context.scene; sc.render.film_transparent = True
-    car, wheels = build_car('end')
+    car, wheels = polo.build_polo('end')
     sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.2; sun.angle = math.radians(3)
     so = bpy.data.objects.new('sun', sun); so.rotation_euler = (math.radians(50), 0, math.radians(-35)); bpy.context.collection.objects.link(so)
     sh = prim('plane', 'catcher', None, size=60); sh.is_shadow_catcher = True
