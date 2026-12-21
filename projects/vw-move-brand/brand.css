@@ -1,0 +1,10 @@
+/* VW Move brand tokens (sampled from published ads; see BRAND.md) */
+:root{
+  --move-sky:#29AAE1; --move-sky-mid:#58BDE9; --move-sky-pale:#8AD1F1; --move-mist:#F1F8FE;
+  --vw-navy:#001E50; --vw-navy-deep:#00143C; --vw-navy-soft:#1E3257;
+  --move-cyan:#19A6E0; --glow-a:#2E8BFF; --glow-b:#7FD4FF; --white:#FFFFFF;
+  --font-head:"VW Head","Nunito Sans","Mulish",system-ui,sans-serif;
+  --font-text:"VW Text","Nunito Sans","Mulish",system-ui,sans-serif;
+  --sky-gradient:linear-gradient(180deg,var(--move-sky) 0%,var(--move-sky) 45%,var(--move-sky-pale) 75%,var(--move-mist) 100%);
+  --night-gradient:radial-gradient(120% 90% at 70% 30%,var(--vw-navy) 0%,var(--vw-navy-deep) 100%);
+}
